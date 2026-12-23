@@ -1,0 +1,40 @@
+# Variables d'environnement et secrets
+.env
+.env.*
+!.env.example
+
+# Dépendances et builds Node / Vite
+node_modules/
+dist/
+dist-ssr/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Java / Maven / Spring Boot
+target/
+*.class
+*.jar
+*.war
+*.log
+logs/
+
+# Fichiers téléversés (images, documents)
+uploads/
+backend/uploads/
+
+# Dossier technique local (dépôt Git imbriqué vide)
+ide/
+
+# IDE et éditeurs
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# Système
+.DS_Store
+Thumbs.db

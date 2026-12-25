@@ -50,11 +50,6 @@ public class ProduitController {
         return service.publier(id, statut);
     }
 
-    @PatchMapping("/{id}/vedette")
-    public Produit vedette(@PathVariable Long id, @RequestParam boolean vedette) {
-        return service.vedette(id, vedette);
-    }
-
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> supprimer(@PathVariable Long id) {
         service.supprimer(id);

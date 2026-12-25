@@ -25,9 +25,6 @@ public class Produit extends AbstractEntity {
     @Column(nullable = false)
     private boolean disponible = true;
 
-    @Column(nullable = false)
-    private boolean enVedette = false;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private EtatPublication statut = EtatPublication.PUBLIE;
@@ -52,8 +49,6 @@ public class Produit extends AbstractEntity {
     public void setPrix(BigDecimal prix) { this.prix = prix; }
     public boolean isDisponible() { return disponible; }
     public void setDisponible(boolean disponible) { this.disponible = disponible; }
-    public boolean isEnVedette() { return enVedette; }
-    public void setEnVedette(boolean enVedette) { this.enVedette = enVedette; }
     public EtatPublication getStatut() { return statut; }
     public void setStatut(EtatPublication statut) { this.statut = statut; }
     public List<String> getImages() { return images; }

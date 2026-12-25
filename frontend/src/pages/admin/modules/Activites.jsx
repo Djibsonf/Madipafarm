@@ -4,24 +4,22 @@ import { useToast } from '../../../components/Toast'
 import DashModal, { Confirmation } from '../../../components/dash/DashModal'
 import { Champ, Zone, Select, ChampImage } from '../../../components/dash/DashForm'
 import { useFormulaire } from '../../../components/dash/useFormulaire'
-import { ETAT_PUBLICATION, libelle, tonStatut, valeurOuTiret } from '../../../components/dash/libelles'
-import { slugInput } from '../../../utils/input'
+import { ETAT_PUBLICATION, libelle, tonStatut } from '../../../components/dash/libelles'
+import Pagination, { usePagination } from '../../../components/dash/Pagination'
 
 const VIDE = {
-  slug: '', titre: '', descriptionCourte: '', descriptionDetaillee: '', objectifs: '',
-  particularites: '', informationsComplementaires: '', imageUrl: '', statut: 'PUBLIE', ordreAffichage: '0',
+  titre: '', description: '', imageUrl: '', statut: 'PUBLIE', ordreAffichage: '0',
 }
 
 export default function Activites() {
   const { montrer } = useToast()
-  const { form, set, setForm, remplir, vider } = useFormulaire(VIDE)
+  const { form, set, remplir, vider } = useFormulaire(VIDE)
   const [liste, setListe] = useState([])
   const [chargement, setChargement] = useState(true)
   const [modal, setModal] = useState(null)
   const [editionId, setEditionId] = useState(null)
   const [aSupprimer, setASupprimer] = useState(null)
   const [envoi, setEnvoi] = useState(false)
-  const [slugAuto, setSlugAuto] = useState(true)
 
   const charger = useCallback(async () => {
     setChargement(true)
@@ -36,37 +34,26 @@ export default function Activites() {
 
   useEffect(() => { charger() }, [charger])
 
-  const ouvrirCreation = () => { setEditionId(null); vider(); setSlugAuto(true); setModal('form') }
+  const ouvrirCreation = () => { setEditionId(null); vider(); setModal('form') }
   const ouvrirEdition = (a) => {
     setEditionId(a.id)
-    setSlugAuto(false)
     remplir({
-      slug: a.slug || '', titre: a.titre || '', descriptionCourte: a.descriptionCourte || '',
-      descriptionDetaillee: a.descriptionDetaillee || '', objectifs: a.objectifs || '',
-      particularites: a.particularites || '', informationsComplementaires: a.informationsComplementaires || '',
-      imageUrl: a.imageUrl || '', statut: a.statut || 'PUBLIE', ordreAffichage: String(a.ordreAffichage ?? 0),
+      titre: a.titre || '',
+      description: a.description || a.descriptionDetaillee || a.descriptionCourte || '',
+      imageUrl: a.imageUrl || '',
+      statut: a.statut || 'PUBLIE',
+      ordreAffichage: String(a.ordreAffichage ?? 0),
     })
     setModal('form')
-  }
-
-  const majTitre = (e) => {
-    const titre = e.target.value.replace(/\s{2,}/g, ' ')
-    setForm((c) => ({ ...c, titre, ...(slugAuto ? { slug: slugInput(titre) } : {}) }))
   }
 
   const enregistrer = async (e) => {
     e.preventDefault()
     if (!form.titre.trim()) { montrer('Le titre est obligatoire.', 'erreur'); return }
-    if (!form.slug) { montrer('Le slug est obligatoire.', 'erreur'); return }
     setEnvoi(true)
     const payload = {
-      slug: form.slug,
       titre: form.titre.trim(),
-      descriptionCourte: form.descriptionCourte.trim() || null,
-      descriptionDetaillee: form.descriptionDetaillee.trim() || null,
-      objectifs: form.objectifs.trim() || null,
-      particularites: form.particularites.trim() || null,
-      informationsComplementaires: form.informationsComplementaires.trim() || null,
+      description: form.description.trim() || null,
       imageUrl: form.imageUrl.trim() || null,
       statut: form.statut,
       ordreAffichage: form.ordreAffichage === '' ? 0 : Number(form.ordreAffichage),
@@ -98,6 +85,8 @@ export default function Activites() {
     }
   }
 
+  const { elements, ...pagination } = usePagination(liste)
+
   return (
     <div className="dash-page">
       <section className="dash-panel">
@@ -110,9 +99,9 @@ export default function Activites() {
         {chargement ? <p className="dash-empty">Chargement…</p> : liste.length === 0 ? <p className="dash-empty">Aucune activité pour le moment.</p> : (
           <div className="dash-table-wrap">
             <table className="dash-table">
-              <thead><tr><th>Activité</th><th>Slug</th><th>Ordre</th><th>Statut</th><th className="text-end">Actions</th></tr></thead>
+              <thead><tr><th>Activité</th><th>Ordre</th><th>Statut</th><th className="text-end">Actions</th></tr></thead>
               <tbody>
-                {liste.map((a) => (
+                {elements.map((a) => (
                   <tr key={a.id}>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -120,7 +109,6 @@ export default function Activites() {
                         <div className="fw">{a.titre}</div>
                       </div>
                     </td>
-                    <td className="muted">{valeurOuTiret(a.slug)}</td>
                     <td>{a.ordreAffichage ?? 0}</td>
                     <td><span className={`dash-badge ${tonStatut(a.statut)}`}>{libelle(ETAT_PUBLICATION, a.statut)}</span></td>
                     <td>
@@ -135,19 +123,15 @@ export default function Activites() {
             </table>
           </div>
         )}
+        <Pagination {...pagination} />
       </section>
 
       {modal === 'form' && (
         <DashModal title={editionId ? 'Modifier l’activité' : 'Nouvelle activité'} onClose={() => !envoi && setModal(null)} large>
           <form className="dash-form" onSubmit={enregistrer}>
             <div className="dash-form-grid">
-              <Champ label="Titre" name="titre" value={form.titre} onChange={majTitre} requis maxLength={150} />
-              <Champ label="Slug" name="slug" value={form.slug} onChange={(e) => { setSlugAuto(false); set('slug', 'slug')(e) }} requis icone="bi-link-45deg" aide="Lettres minuscules, chiffres et tirets." />
-              <Zone label="Description courte" name="descriptionCourte" value={form.descriptionCourte} onChange={set('descriptionCourte')} rows={2} />
-              <Zone label="Description détaillée" name="descriptionDetaillee" value={form.descriptionDetaillee} onChange={set('descriptionDetaillee')} rows={4} />
-              <Zone label="Objectifs" name="objectifs" value={form.objectifs} onChange={set('objectifs')} rows={2} />
-              <Zone label="Particularités" name="particularites" value={form.particularites} onChange={set('particularites')} rows={2} />
-              <Zone label="Informations complémentaires" name="informationsComplementaires" value={form.informationsComplementaires} onChange={set('informationsComplementaires')} rows={2} />
+              <Champ label="Titre" name="titre" value={form.titre} onChange={set('titre')} requis maxLength={150} />
+              <Zone label="Description" name="description" value={form.description} onChange={set('description')} rows={4} />
               <ChampImage label="Image" name="imageUrl" value={form.imageUrl} onChange={set('imageUrl', 'url')} />
               <Champ label="Ordre d’affichage" name="ordreAffichage" value={form.ordreAffichage} onChange={set('ordreAffichage', 'entierPositif')} type="entierPositif" />
               <Select label="Statut" name="statut" value={form.statut} onChange={set('statut')} options={ETAT_PUBLICATION} />

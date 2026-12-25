@@ -5,6 +5,7 @@ import DashModal, { Confirmation } from '../../../components/dash/DashModal'
 import { Champ, Zone, Select } from '../../../components/dash/DashForm'
 import { useFormulaire } from '../../../components/dash/useFormulaire'
 import { ETAT_PUBLICATION, CATEGORIES_GALERIE, libelle, tonStatut } from '../../../components/dash/libelles'
+import Pagination, { usePagination } from '../../../components/dash/Pagination'
 
 const VIDE = { titre: '', description: '', categorie: 'ELEVAGE', ordreAffichage: '0', statut: 'BROUILLON' }
 
@@ -103,6 +104,8 @@ export default function Galerie() {
     }
   }
 
+  const { elements, ...pagination } = usePagination(liste)
+
   return (
     <div className="dash-page">
       <section className="dash-panel">
@@ -117,7 +120,7 @@ export default function Galerie() {
             <table className="dash-table">
               <thead><tr><th>Photo</th><th>Catégorie</th><th>Ordre</th><th>Statut</th><th className="text-end">Actions</th></tr></thead>
               <tbody>
-                {liste.map((p) => (
+                {elements.map((p) => (
                   <tr key={p.id}>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -144,6 +147,7 @@ export default function Galerie() {
             </table>
           </div>
         )}
+        <Pagination {...pagination} />
       </section>
 
       {modal === 'form' && (

@@ -28,13 +28,13 @@ export default function DashModal({ title, onClose, children, large = false }) {
 }
 
 /** Boîte de confirmation (suppression…). */
-export function Confirmation({ titre, message, onConfirm, onCancel, enCours = false, libelle = 'Supprimer' }) {
+export function Confirmation({ titre, message, onConfirm, onCancel, enCours = false, libelle = 'Supprimer', danger = true }) {
   return (
     <DashModal title={titre} onClose={enCours ? undefined : onCancel}>
       <p className="dash-empty">{message}</p>
       <div className="dash-form-actions">
         <button type="button" className="dash-btn secondaire" onClick={onCancel} disabled={enCours}>Annuler</button>
-        <button type="button" className="dash-btn danger" onClick={onConfirm} disabled={enCours}>
+        <button type="button" className={`dash-btn ${danger ? 'danger' : ''}`} onClick={onConfirm} disabled={enCours}>
           {enCours ? 'Traitement…' : libelle}
         </button>
       </div>

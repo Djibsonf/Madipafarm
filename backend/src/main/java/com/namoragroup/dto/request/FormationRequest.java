@@ -1,5 +1,6 @@
 package com.namoragroup.dto.request;
 
+import com.namoragroup.model.enums.ModeFormation;
 import com.namoragroup.model.enums.StatutFormation;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -13,9 +14,11 @@ public record FormationRequest(
         String programme,
         String imageCouverture,
         String duree,
+        Integer nombreJours,
         LocalDate dateDebut,
         LocalDate dateFin,
         String lieu,
+        ModeFormation modeFormation,
         BigDecimal prix,
         @Min(value = 1, message = "La capacité doit être positive.") Integer placesMax,
         LocalDate dateLimiteInscription,

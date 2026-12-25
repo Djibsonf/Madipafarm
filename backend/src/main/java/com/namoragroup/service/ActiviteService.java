@@ -8,7 +8,9 @@ import com.namoragroup.repository.ActiviteRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.Normalizer;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ActiviteService {
@@ -75,15 +77,32 @@ public class ActiviteService {
     }
 
     private void appliquer(Activite a, ActiviteRequest req) {
-        a.setSlug(req.slug());
         a.setTitre(req.titre());
-        a.setDescriptionCourte(req.descriptionCourte());
-        a.setDescriptionDetaillee(req.descriptionDetaillee());
+        a.setSlug(slugUnique(req.titre(), a.getId()));
+        a.setDescriptionCourte(req.description());
+        a.setDescriptionDetaillee(req.description());
         a.setObjectifs(req.objectifs());
-        a.setParticularites(req.particularites());
-        a.setInformationsComplementaires(req.informationsComplementaires());
+        a.setParticularites(null);
+        a.setInformationsComplementaires(null);
         a.setImageUrl(req.imageUrl());
         if (req.statut() != null) a.setStatut(req.statut());
         if (req.ordreAffichage() != null) a.setOrdreAffichage(req.ordreAffichage());
+    }
+
+    /** Slug généré automatiquement à partir du titre, unique en base. */
+    private String slugUnique(String titre, Long id) {
+        String base = Normalizer.normalize(titre == null ? "" : titre, Normalizer.Form.NFD)
+                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "")
+                .toLowerCase()
+                .replaceAll("[^a-z0-9]+", "-")
+                .replaceAll("^-+|-+$", "");
+        if (base.isEmpty()) base = "activite";
+        String slug = base;
+        int suffixe = 2;
+        while (true) {
+            Optional<Activite> existant = repository.findBySlug(slug);
+            if (existant.isEmpty() || (id != null && existant.get().getId().equals(id))) return slug;
+            slug = base + "-" + suffixe++;
+        }
     }
 }

@@ -1,5 +1,6 @@
 import DashboardLayout from '../../components/DashboardLayout'
 import { homePathFor, isAdminUser, isResponsableUser } from '../../utils/roles'
+import { FaCow, FaSeedling } from 'react-icons/fa6'
 
 const NAV_SECTIONS = [
   {
@@ -12,7 +13,7 @@ const NAV_SECTIONS = [
   {
     title: 'ÉLEVAGE',
     items: [
-      { to: '/responsable/animaux', label: 'Animaux', icon: 'bi-github' },
+      { to: '/responsable/animaux', label: 'Animaux', icon: <FaCow /> },
       { to: '/responsable/sante', label: 'Santé', icon: 'bi-bandaid-fill' },
       { to: '/responsable/reproduction', label: 'Reproduction', icon: 'bi-arrow-repeat' },
       { to: '/responsable/alimentation', label: 'Alimentation', icon: 'bi-basket-fill' },
@@ -22,7 +23,7 @@ const NAV_SECTIONS = [
   {
     title: 'AGRICULTURE',
     items: [
-      { to: '/responsable/agriculture', label: 'Parcelles & cultures', icon: 'bi-tree-fill' },
+      { to: '/responsable/agriculture', label: 'Parcelles & cultures', icon: <FaSeedling /> },
       { to: '/responsable/pisciculture', label: 'Pisciculture', icon: 'bi-water' },
     ],
   },
@@ -88,7 +89,6 @@ export default function ResponsableLayout() {
       fallbackPath={fallbackPath}
       menuLinks={MENU_LINKS}
       roleLabel="Responsable"
-      footerLink={{ to: '/', label: 'Retour au site', icon: 'bi-globe' }}
       fallbackTitle="Espace responsable"
     />
   )

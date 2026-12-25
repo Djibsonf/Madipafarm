@@ -75,7 +75,6 @@ public class CommandeService {
         c.setEmailClient(req.email());
         c.setLocalite(req.localite());
         c.setCommentaire(req.commentaire());
-        c.setObservationsInternes(req.observationsInternes());
         c.setManuelle(manuelle);
         c.setStatut(manuelle ? StatutCommande.CONFIRMEE : StatutCommande.NOUVELLE);
 
@@ -118,15 +117,6 @@ public class CommandeService {
             notifications.notifier(TypeNotification.ANNULATION_COMMANDE,
                     "Commande annulée " + saved.getReference(), saved.getNomClient(), "Commande", id);
         }
-        return saved;
-    }
-
-    @Transactional
-    public Commande observer(Long id, String observations) {
-        Commande c = findById(id);
-        c.setObservationsInternes(observations);
-        Commande saved = repository.save(c);
-        audit.record("OBSERVATION", "Commande", id, "Observations internes mises à jour");
         return saved;
     }
 

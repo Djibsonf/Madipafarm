@@ -69,15 +69,6 @@ public class ProduitService {
     }
 
     @Transactional
-    public Produit vedette(Long id, boolean vedette) {
-        Produit p = findById(id);
-        p.setEnVedette(vedette);
-        Produit saved = repository.save(p);
-        audit.record("MODIFICATION", "Produit", id, "Vedette : " + vedette);
-        return saved;
-    }
-
-    @Transactional
     public void supprimer(Long id) {
         Produit p = findById(id);
         repository.delete(p);
@@ -90,10 +81,8 @@ public class ProduitService {
         p.setCategorie(req.categorie());
         p.setPrix(req.prix() == null ? null : req.prix().compareTo(BigDecimal.ZERO) > 0 ? req.prix() : null);
         if (req.disponible() != null) p.setDisponible(req.disponible());
-        if (req.enVedette() != null) p.setEnVedette(req.enVedette());
         if (req.statut() != null) p.setStatut(req.statut());
         if (req.images() != null) p.setImages(req.images());
-        p.setInformationsComplementaires(req.informationsComplementaires());
         if (req.ordreAffichage() != null) p.setOrdreAffichage(req.ordreAffichage());
     }
 }

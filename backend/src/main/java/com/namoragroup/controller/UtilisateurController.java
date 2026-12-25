@@ -1,5 +1,6 @@
 package com.namoragroup.controller;
 
+import com.namoragroup.exception.BusinessException;
 import com.namoragroup.model.Utilisateur;
 import com.namoragroup.model.enums.RoleName;
 import com.namoragroup.service.UtilisateurService;
@@ -31,9 +32,15 @@ public class UtilisateurController {
 
     @PostMapping
     public ResponseEntity<Map<String, Object>> creer(@RequestBody Map<String, String> body) {
+        RoleName role = body.get("role") == null ? RoleName.RESPONSABLE : RoleName.valueOf(body.get("role"));
+        if (role != RoleName.RESPONSABLE && role != RoleName.ADMINISTRATEUR) {
+            throw new BusinessException("Seuls les rôles Responsable et Administrateur peuvent être créés.",
+                    HttpStatus.BAD_REQUEST);
+        }
+        String password = body.get("password");
+        if (password == null || password.isBlank()) password = UtilisateurService.MOT_DE_PASSE_DEFAUT;
         Utilisateur u = service.creer(body.get("nom"), body.get("prenom"), body.get("email"),
-                body.get("telephone"), body.get("password"),
-                body.get("role") == null ? null : RoleName.valueOf(body.get("role")));
+                body.get("telephone"), password, role);
         return ResponseEntity.status(HttpStatus.CREATED).body(service.sansMotDePasse(u));
     }
 
@@ -46,14 +53,14 @@ public class UtilisateurController {
         return service.sansMotDePasse(u);
     }
 
-    @PatchMapping("/{id}/mot-de-passe")
-    public Map<String, Object> reinitialiser(@PathVariable Long id, @RequestBody Map<String, String> body) {
-        return service.sansMotDePasse(service.reinitialiserMotDePasse(id, body.get("password")));
+    @PatchMapping("/{id}/actif")
+    public Map<String, Object> archiver(@PathVariable Long id, @RequestParam boolean actif) {
+        return service.sansMotDePasse(service.archiver(id, actif));
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> supprimer(@PathVariable Long id) {
-        service.supprimer(id);
-        return ResponseEntity.noContent().build();
+    @PostMapping("/{id}/mot-de-passe-oublie")
+    public Map<String, Object> reinitialiserMotDePasse(@PathVariable Long id) {
+        service.reinitialiserMotDePasse(id);
+        return Map.of("message", "Mot de passe réinitialisé. Un e-mail a été envoyé à l'utilisateur.");
     }
 }

@@ -31,18 +31,23 @@ public class Utilisateur extends AbstractEntity {
     @Column(nullable = false)
     private boolean actif = true;
 
+    @JsonIgnore
     @Column(name = "derniere_connexion")
     private LocalDateTime derniereConnexion;
 
+    @JsonIgnore
     @Column(name = "code_verification")
     private String codeVerification;
 
+    @JsonIgnore
     @Column(name = "code_verification_expire")
     private LocalDateTime codeVerificationExpire;
 
+    @JsonIgnore
     @Column(name = "code_reset")
     private String codeReset;
 
+    @JsonIgnore
     @Column(name = "code_reset_expire")
     private LocalDateTime codeResetExpire;
 

@@ -2,12 +2,13 @@ import { useCallback, useEffect, useState } from 'react'
 import { get, post, patch, del } from '../../../services/api'
 import { useToast } from '../../../components/Toast'
 import DashModal, { Confirmation } from '../../../components/dash/DashModal'
-import { Champ, Zone, Select } from '../../../components/dash/DashForm'
+import { Champ } from '../../../components/dash/DashForm'
 import { useFormulaire } from '../../../components/dash/useFormulaire'
-import { STATUT_COMMANDE, libelle, tonStatut, fmtDateHeure, fmtMontant, valeurOuTiret } from '../../../components/dash/libelles'
+import { STATUT_COMMANDE, fmtDateHeure, fmtMontant, valeurOuTiret } from '../../../components/dash/libelles'
+import Pagination, { usePagination } from '../../../components/dash/Pagination'
 import { entierPositif } from '../../../utils/input'
 
-const VIDE = { nom: '', telephone: '', email: '', localite: '', commentaire: '', observationsInternes: '' }
+const VIDE = { nom: '', telephone: '', email: '', localite: '' }
 
 export default function Commandes() {
   const { montrer } = useToast()
@@ -17,7 +18,6 @@ export default function Commandes() {
   const [chargement, setChargement] = useState(true)
   const [filtre, setFiltre] = useState('')
   const [cible, setCible] = useState(null)
-  const [observations, setObservations] = useState('')
   const [modal, setModal] = useState(null)
   const [lignes, setLignes] = useState([])
   const [produitChoisi, setProduitChoisi] = useState('')
@@ -40,7 +40,7 @@ export default function Commandes() {
 
   useEffect(() => { charger() }, [charger])
 
-  const ouvrir = (c) => { setCible(c); setObservations(c.observationsInternes || '') }
+  const ouvrir = (c) => setCible(c)
 
   const ouvrirCreation = () => {
     vider()
@@ -79,8 +79,6 @@ export default function Commandes() {
         telephone: form.telephone,
         email: form.email.trim() || null,
         localite: form.localite.trim() || null,
-        commentaire: form.commentaire.trim() || null,
-        observationsInternes: form.observationsInternes.trim() || null,
         manuelle: true,
         lignes: lignes.map((l) => ({ produitId: l.produitId, quantite: l.quantite })),
       })
@@ -105,21 +103,6 @@ export default function Commandes() {
     }
   }
 
-  const enregistrerObservations = async (e) => {
-    e.preventDefault()
-    setEnvoi(true)
-    try {
-      const maj = await patch(`/commandes/${cible.id}/observations`, { observations: observations.trim() || null })
-      montrer('Observations enregistrées.')
-      setCible(maj)
-      await charger()
-    } catch (err) {
-      montrer(err.message, 'erreur')
-    } finally {
-      setEnvoi(false)
-    }
-  }
-
   const supprimer = async () => {
     if (!aSupprimer) return
     setEnvoi(true)
@@ -137,6 +120,7 @@ export default function Commandes() {
   }
 
   const filtres = liste.filter((c) => !filtre || c.statut === filtre)
+  const { elements, ...pagination } = usePagination(filtres)
 
   return (
     <div className="dash-page">
@@ -158,7 +142,7 @@ export default function Commandes() {
             <table className="dash-table">
               <thead><tr><th>Référence</th><th>Client</th><th>Téléphone</th><th>Total</th><th>Date</th><th>Statut</th><th className="text-end">Actions</th></tr></thead>
               <tbody>
-                {filtres.map((c) => (
+                {elements.map((c) => (
                   <tr key={c.id}>
                     <td className="fw">{c.reference}{c.manuelle && <span className="dash-badge tone-grey" style={{ marginLeft: 6 }}>Manuelle</span>}</td>
                     <td>{c.nomClient}</td>
@@ -190,6 +174,7 @@ export default function Commandes() {
             </table>
           </div>
         )}
+        <Pagination {...pagination} />
       </section>
 
       {modal === 'creation' && (
@@ -200,14 +185,12 @@ export default function Commandes() {
               <Champ label="Téléphone" name="telephone" value={form.telephone} onChange={set('telephone', 'tel')} type="tel" requis icone="bi-telephone" maxLength={15} placeholder="Ex : 771234567" />
               <Champ label="E-mail" name="email" value={form.email} onChange={set('email', 'email')} type="email" icone="bi-envelope" />
               <Champ label="Localité" name="localite" value={form.localite} onChange={set('localite')} maxLength={120} />
-              <Zone label="Commentaire du client" name="commentaire" value={form.commentaire} onChange={set('commentaire')} rows={2} />
-              <Zone label="Observations internes" name="observationsInternes" value={form.observationsInternes} onChange={set('observationsInternes')} rows={2} />
               <div className="dash-field span-2">
                 <span className="dash-label">Produits *</span>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <select className="dash-select" style={{ flex: '1 1 220px' }} value={produitChoisi} onChange={(e) => setProduitChoisi(e.target.value)} aria-label="Produit">
                     <option value="">Choisir un produit…</option>
-                    {produits.map((p) => <option key={p.id} value={String(p.id)}>{p.nom} — {fmtMontant(p.prix)}</option>)}
+                    {produits.map((p) => <option key={p.id} value={String(p.id)}>{p.nom}</option>)}
                   </select>
                   <div className="dash-input" style={{ width: 96, flex: 'none' }}>
                     <input className="dash-control" inputMode="numeric" placeholder="Qté" value={quantite} onChange={(e) => setQuantite(entierPositif(e.target.value))} aria-label="Quantité" />
@@ -269,7 +252,6 @@ export default function Commandes() {
                 </select>
               </span>
             </div>
-            <div className="dash-detail-item span-2"><span className="dash-detail-label">Commentaire</span><span className="dash-detail-valeur">{valeurOuTiret(cible.commentaire)}</span></div>
           </div>
 
           <h4 className="dash-bloc-titre">Produits commandés</h4>
@@ -295,12 +277,6 @@ export default function Commandes() {
             </div>
           ) : <p className="dash-empty">Aucune ligne.</p>}
 
-          <form className="dash-form" onSubmit={enregistrerObservations}>
-            <Zone label="Observations internes" name="observations-commande" value={observations} onChange={(e) => setObservations(e.target.value)} rows={2} />
-            <div className="dash-form-actions" style={{ marginTop: 4 }}>
-              <button type="submit" className="dash-btn secondaire" disabled={envoi}>{envoi ? 'Enregistrement…' : 'Enregistrer les observations'}</button>
-            </div>
-          </form>
           <div className="dash-form-actions">
             <button type="button" className="dash-btn" onClick={() => setCible(null)}>Fermer</button>
           </div>

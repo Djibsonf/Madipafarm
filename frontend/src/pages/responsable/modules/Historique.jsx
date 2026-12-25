@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { get } from '../../../services/api'
 import { useToast } from '../../../components/Toast'
 import { ENTITES_EXPLOITATION, fmtDateHeure } from '../../../components/dash/libelles'
+import Pagination, { usePagination } from '../../../components/dash/Pagination'
 
 export default function Historique() {
   const { montrer } = useToast()
@@ -30,6 +31,7 @@ export default function Historique() {
   }, [utilisateur, entite, debut, fin, montrer])
 
   useEffect(() => { charger() }, [charger])
+  const { elements, ...pagination } = usePagination(liste)
 
   return (
     <div className="dash-page">
@@ -40,7 +42,7 @@ export default function Historique() {
             <i className="bi bi-person" aria-hidden="true" />
             <input className="dash-control" placeholder="Utilisateur…" value={utilisateur} onChange={(e) => setUtilisateur(e.target.value)} />
           </div>
-          <select className="dash-control dash-select" aria-label="Entité" value={entite} onChange={(e) => setEntite(e.target.value)}>
+          <select className="dash-select" aria-label="Entité" value={entite} onChange={(e) => setEntite(e.target.value)}>
             <option value="">Toutes les entités</option>
             {ENTITES_EXPLOITATION.map((e) => <option key={e.value} value={e.value}>{e.label}</option>)}
           </select>
@@ -60,7 +62,7 @@ export default function Historique() {
             <table className="dash-table">
               <thead><tr><th>Date et heure</th><th>Utilisateur</th><th>Action</th><th>Entité</th><th>Données concernées</th></tr></thead>
               <tbody>
-                {liste.map((h) => (
+                {elements.map((h) => (
                   <tr key={h.id}>
                     <td className="muted">{fmtDateHeure(h.date)}</td>
                     <td className="fw">{h.acteur}</td>
@@ -73,6 +75,7 @@ export default function Historique() {
             </table>
           </div>
         )}
+        <Pagination {...pagination} />
       </section>
     </div>
   )

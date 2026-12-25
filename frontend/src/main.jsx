@@ -8,6 +8,7 @@ import { PublicProvider } from './context/PublicContext'
 import { ToastProvider } from './components/Toast'
 import './styles/variable.css'
 import './styles/site.css'
+import './styles/lightbox.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode><PublicProvider><ToastProvider><CartProvider><RouterProvider router={router} /></CartProvider></ToastProvider></PublicProvider></StrictMode>

@@ -11,9 +11,7 @@ public record ProduitRequest(
         @NotBlank(message = "La catégorie est obligatoire.") String categorie,
         BigDecimal prix,
         Boolean disponible,
-        Boolean enVedette,
         EtatPublication statut,
         List<String> images,
-        String informationsComplementaires,
         Integer ordreAffichage
 ) {}

@@ -115,7 +115,7 @@ function useTeleversement() {
       try {
         const fd = new FormData()
         fd.append('file', fichier)
-        const res = await api.post('/medias/image', fd)
+        const res = await api.post('/medias/image', fd, { headers: { 'Content-Type': 'multipart/form-data' } })
         if (res?.url) urls.push(res.url)
       } catch (err) {
         montrer(err.message, 'erreur')
@@ -135,7 +135,7 @@ export function ChampImage({ label, name, value, onChange, requis = false, span 
   const inputRef = useRef(null)
 
   const choisir = async (e) => {
-    const fichiers = e.target.files
+    const fichiers = Array.from(e.target.files || [])
     e.target.value = ''
     const [url] = await televerser(fichiers)
     if (url) onChange({ target: { value: url } })
@@ -188,7 +188,7 @@ export function ChampImages({ label, name, values = [], onChange, aide = '' }) {
   const [urlSaisie, setUrlSaisie] = useState('')
 
   const choisir = async (e) => {
-    const fichiers = e.target.files
+    const fichiers = Array.from(e.target.files || [])
     e.target.value = ''
     const urls = await televerser(fichiers)
     const nouvelles = urls.filter((u) => !values.includes(u))

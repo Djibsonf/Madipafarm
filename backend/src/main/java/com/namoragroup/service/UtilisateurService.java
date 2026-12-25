@@ -15,14 +15,19 @@ import java.util.Map;
 @Service
 public class UtilisateurService {
 
+    public static final String MOT_DE_PASSE_DEFAUT = "Passer@123";
+
     private final UtilisateurRepository repository;
     private final PasswordEncoder encoder;
     private final AuditService audit;
+    private final MailService mail;
 
-    public UtilisateurService(UtilisateurRepository repository, PasswordEncoder encoder, AuditService audit) {
+    public UtilisateurService(UtilisateurRepository repository, PasswordEncoder encoder, AuditService audit,
+                              MailService mail) {
         this.repository = repository;
         this.encoder = encoder;
         this.audit = audit;
+        this.mail = mail;
     }
 
     public List<Utilisateur> findAll() {
@@ -47,7 +52,8 @@ public class UtilisateurService {
         u.setPrenom(prenom);
         u.setEmail(mail);
         u.setTelephone(telephone);
-        u.setPasswordHash(encoder.encode(password));
+        String mdp = (password == null || password.isBlank()) ? MOT_DE_PASSE_DEFAUT : password;
+        u.setPasswordHash(encoder.encode(mdp));
         u.setRole(role == null ? RoleName.RESPONSABLE : role);
         Utilisateur saved = repository.save(u);
         audit.record("CREATION", "Utilisateur", saved.getId(), saved.getEmail() + " (" + saved.getRole() + ")");
@@ -60,7 +66,13 @@ public class UtilisateurService {
         if (nom != null) u.setNom(nom);
         if (prenom != null) u.setPrenom(prenom);
         if (telephone != null) u.setTelephone(telephone);
-        if (role != null) u.setRole(role);
+        if (role != null) {
+            if (role == RoleName.CLIENT && u.getRole() != RoleName.CLIENT) {
+                throw new BusinessException("Seuls les rôles Responsable et Administrateur peuvent être attribués.",
+                        org.springframework.http.HttpStatus.BAD_REQUEST);
+            }
+            u.setRole(role);
+        }
         if (actif != null) u.setActif(actif);
         Utilisateur saved = repository.save(u);
         audit.record("MODIFICATION", "Utilisateur", id, saved.getEmail());
@@ -68,19 +80,36 @@ public class UtilisateurService {
     }
 
     @Transactional
-    public Utilisateur reinitialiserMotDePasse(Long id, String nouveau) {
+    public Utilisateur archiver(Long id, boolean actif) {
         Utilisateur u = findById(id);
-        u.setPasswordHash(encoder.encode(nouveau));
+        if (!actif && u.getRole() == RoleName.ADMINISTRATEUR
+                && repository.countByRoleAndActifTrue(RoleName.ADMINISTRATEUR) <= 1) {
+            throw new BusinessException("Impossible d'archiver le dernier administrateur actif.",
+                    org.springframework.http.HttpStatus.BAD_REQUEST);
+        }
+        u.setActif(actif);
+        if (!actif) {
+            u.setCodeVerification(null);
+            u.setCodeVerificationExpire(null);
+            u.setCodeReset(null);
+            u.setCodeResetExpire(null);
+        }
         Utilisateur saved = repository.save(u);
-        audit.record("REINITIALISATION", "Utilisateur", id, "Mot de passe réinitialisé");
+        audit.record(actif ? "DESARCHIVAGE" : "ARCHIVAGE", "Utilisateur", id, u.getEmail());
         return saved;
     }
 
+    /** Réinitialise le mot de passe à la valeur par défaut et prévient l'utilisateur par e-mail. */
     @Transactional
-    public void supprimer(Long id) {
+    public Utilisateur reinitialiserMotDePasse(Long id) {
         Utilisateur u = findById(id);
-        repository.delete(u);
-        audit.record("SUPPRESSION", "Utilisateur", id, u.getEmail());
+        u.setPasswordHash(encoder.encode(MOT_DE_PASSE_DEFAUT));
+        u.setCodeReset(null);
+        u.setCodeResetExpire(null);
+        Utilisateur saved = repository.save(u);
+        mail.motDePasseReinitialise(saved.getEmail(), saved.getNom(), MOT_DE_PASSE_DEFAUT);
+        audit.record("REINITIALISATION_MOT_DE_PASSE", "Utilisateur", id, saved.getEmail());
+        return saved;
     }
 
     public Map<String, Object> sansMotDePasse(Utilisateur u) {

@@ -3,6 +3,7 @@ import Layout, { PageHead } from '../components/Layout'
 import { CATEGORIES_GALERIE } from '../data'
 import { mediaUrl } from '../services/api'
 import { usePublic } from '../context/PublicContext'
+import ImageAgrandie from '../components/Agrandir'
 
 const categories = ['Toutes', ...Object.values(CATEGORIES_GALERIE)]
 
@@ -19,7 +20,7 @@ export default function Galerie() {
           ? <p className="centre">Aucune photo publiée pour le moment.</p>
           : <div className="cartes">
             {liste.map((p, i) => <div key={p.id} className={`reveal ${i % 2 ? 'from-right' : 'from-left'}`}>
-              <img src={mediaUrl(p.miniature || p.src)} alt={p.titre} /><span className="legende">{p.titre}{p.categorie ? ` · ${p.categorie}` : ''}</span>
+              <ImageAgrandie src={mediaUrl(p.src || p.miniature)} alt={p.titre} /><span className="legende">{p.titre}{p.categorie ? ` · ${p.categorie}` : ''}</span>
             </div>)}
           </div>}
       </section>

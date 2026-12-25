@@ -5,14 +5,19 @@ import com.namoragroup.dto.response.FormationResponse;
 import com.namoragroup.exception.BusinessException;
 import com.namoragroup.exception.ResourceNotFoundException;
 import com.namoragroup.model.Formation;
+import com.namoragroup.model.enums.ModeFormation;
 import com.namoragroup.model.enums.StatutFormation;
+import com.namoragroup.model.enums.StatutInscription;
 import com.namoragroup.model.enums.TypeNotification;
 import com.namoragroup.repository.FormationRepository;
 import com.namoragroup.repository.InscriptionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class FormationService {
@@ -35,9 +40,18 @@ public class FormationService {
                 org.springframework.data.domain.Sort.Direction.DESC, "createdAt"));
     }
 
+    private static final List<StatutInscription> STATUTS_OCCUPES = List.of(
+            StatutInscription.EN_ATTENTE, StatutInscription.CONFIRMEE, StatutInscription.TERMINEE);
+
     public List<FormationResponse> findPubliees() {
+        Map<Long, Long> occupeesParFormation = new HashMap<>();
+        for (Object[] row : inscriptions.compterParFormation(STATUTS_OCCUPES)) {
+            occupeesParFormation.put(((Number) row[0]).longValue(), ((Number) row[1]).longValue());
+        }
+        LocalDate aujourdHui = LocalDate.now();
         return repository.findByStatut(StatutFormation.PUBLIE).stream()
-                .map(f -> resume(f.getId())).toList();
+                .map(f -> construire(f, occupeesParFormation.getOrDefault(f.getId(), 0L), aujourdHui))
+                .toList();
     }
 
     public Formation findById(Long id) {
@@ -46,22 +60,18 @@ public class FormationService {
     }
 
     public FormationResponse resume(Long id) {
-        Formation f = findById(id);
-        long occupees = inscriptions.countByFormationIdAndStatutIn(id,
-                List.of(com.namoragroup.model.enums.StatutInscription.EN_ATTENTE,
-                        com.namoragroup.model.enums.StatutInscription.CONFIRMEE,
-                        com.namoragroup.model.enums.StatutInscription.TERMINEE));
+        return construire(findById(id), placesOccupees(id), LocalDate.now());
+    }
+
+    private FormationResponse construire(Formation f, long occupees, LocalDate aujourdHui) {
         boolean ouverte = f.getStatut() == StatutFormation.PUBLIE
-                && (f.getDateLimiteInscription() == null || !f.getDateLimiteInscription().isBefore(java.time.LocalDate.now()))
+                && (f.getDateLimiteInscription() == null || !f.getDateLimiteInscription().isBefore(aujourdHui))
                 && occupees < f.getPlacesMax();
         return FormationResponse.of(f, occupees, ouverte);
     }
 
     public long placesOccupees(Long id) {
-        return inscriptions.countByFormationIdAndStatutIn(id,
-                List.of(com.namoragroup.model.enums.StatutInscription.EN_ATTENTE,
-                        com.namoragroup.model.enums.StatutInscription.CONFIRMEE,
-                        com.namoragroup.model.enums.StatutInscription.TERMINEE));
+        return inscriptions.countByFormationIdAndStatutIn(id, STATUTS_OCCUPES);
     }
 
     @Transactional
@@ -113,10 +123,18 @@ public class FormationService {
         f.setObjectifs(req.objectifs());
         f.setProgramme(req.programme());
         f.setImageCouverture(req.imageCouverture());
-        f.setDuree(req.duree());
+        f.setNombreJours(req.nombreJours());
+        f.setModeFormation(req.modeFormation() == null ? ModeFormation.PRESENTIEL : req.modeFormation());
+        f.setLieu(f.getModeFormation() == ModeFormation.EN_LIGNE ? null : req.lieu());
         f.setDateDebut(req.dateDebut());
-        f.setDateFin(req.dateFin());
-        f.setLieu(req.lieu());
+        if (req.nombreJours() != null && req.nombreJours() > 0 && req.dateDebut() != null) {
+            int jours = req.nombreJours();
+            f.setDateFin(req.dateDebut().plusDays(jours - 1L));
+            f.setDuree(jours + (jours > 1 ? " jours" : " jour"));
+        } else {
+            f.setDateFin(req.dateFin());
+            f.setDuree(req.duree());
+        }
         f.setPrix(req.prix());
         if (req.placesMax() != null) {
             long occupees = f.getId() == null ? 0 : placesOccupees(f.getId());

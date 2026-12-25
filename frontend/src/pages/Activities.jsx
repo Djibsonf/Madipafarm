@@ -3,6 +3,7 @@ import { WA } from '../data'
 import { mediaUrl } from '../services/api'
 import { usePublic } from '../context/PublicContext'
 import { FaArrowRight } from 'react-icons/fa6'
+import ImageAgrandie from '../components/Agrandir'
 
 export default function Activities() {
   const { activites, pret } = usePublic()
@@ -14,7 +15,7 @@ export default function Activities() {
           ? <p className="centre">Aucune activité publiée pour le moment.</p>
           : activites.map((a, i) => (
             <article className={`activite-detail reveal ${i % 2 ? 'reverse from-right' : 'from-left'}`} id={a.id} key={a.id}>
-              {a.image && <img src={mediaUrl(a.image)} alt={a.titre} onError={(e) => { e.currentTarget.style.display = 'none' }} />}
+              {a.image && <ImageAgrandie src={mediaUrl(a.image)} alt={a.titre} onError={(e) => { e.currentTarget.style.display = 'none' }} />}
               <div>
                 <span className="sur-titre">Filière {String(i + 1).padStart(2, '0')}</span>
                 <h2>{a.titre}</h2>

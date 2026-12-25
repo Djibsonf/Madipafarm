@@ -20,5 +20,7 @@ public record DashboardResponse(
         List<Map<String, Object>> dernieresInscriptions,
         List<Map<String, Object>> derniersMessages,
         List<Map<String, Object>> evolutionCommandes,
-        List<Map<String, Object>> evolutionInscriptions
+        List<Map<String, Object>> evolutionInscriptions,
+        Map<String, Long> commandesParStatut,
+        Map<String, Long> inscriptionsParStatut
 ) {}

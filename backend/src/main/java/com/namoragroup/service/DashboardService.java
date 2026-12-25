@@ -48,12 +48,20 @@ public class DashboardService {
         double ventes = toutes.stream().filter(c -> c.getStatut() != StatutCommande.ANNULEE)
                 .mapToDouble(c -> c.getTotalEstime().doubleValue()).sum();
 
+        Map<String, Long> commandesParStatut = new LinkedHashMap<>();
+        for (StatutCommande s : StatutCommande.values()) {
+            commandesParStatut.put(s.name(), toutes.stream().filter(c -> c.getStatut() == s).count());
+        }
+        Map<String, Long> inscriptionsParStatut = new LinkedHashMap<>();
+        for (StatutInscription s : StatutInscription.values()) {
+            inscriptionsParStatut.put(s.name(), inscrits.stream().filter(i -> i.getStatut() == s).count());
+        }
+
         return new DashboardResponse(
                 clients.count(),
                 produits.count(),
                 toutes.size(),
-                toutes.stream().filter(c -> c.getStatut() == StatutCommande.EN_ATTENTE_CONFIRMATION
-                        || c.getStatut() == StatutCommande.NOUVELLE).count(),
+                commandes.countByStatut(StatutCommande.NOUVELLE),
                 commandes.countByStatut(StatutCommande.CONFIRMEE),
                 (long) ventes,
                 formations.countByStatut(StatutFormation.PUBLIE),
@@ -69,7 +77,9 @@ public class DashboardService {
                                 "telephone", m.getTelephone(), "traite", m.isTraite(),
                                 "createdAt", m.getCreatedAt())).toList(),
                 evolution(toutes.stream().map(Commande::getCreatedAt).toList()),
-                evolution(inscrits.stream().map(Inscription::getCreatedAt).toList())
+                evolution(inscrits.stream().map(Inscription::getCreatedAt).toList()),
+                commandesParStatut,
+                inscriptionsParStatut
         );
     }
 

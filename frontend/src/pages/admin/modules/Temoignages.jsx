@@ -5,6 +5,7 @@ import DashModal, { Confirmation } from '../../../components/dash/DashModal'
 import { Champ, Zone, Select, ChampImage } from '../../../components/dash/DashForm'
 import { useFormulaire } from '../../../components/dash/useFormulaire'
 import { ETAT_PUBLICATION, libelle, tonStatut, valeurOuTiret } from '../../../components/dash/libelles'
+import Pagination, { usePagination } from '../../../components/dash/Pagination'
 
 const VIDE = { nom: '', role: '', texte: '', imageUrl: '', statut: 'PUBLIE', ordreAffichage: '0' }
 
@@ -81,6 +82,8 @@ export default function Temoignages() {
     }
   }
 
+  const { elements, ...pagination } = usePagination(liste)
+
   return (
     <div className="dash-page">
       <section className="dash-panel">
@@ -95,7 +98,7 @@ export default function Temoignages() {
             <table className="dash-table">
               <thead><tr><th>Auteur</th><th>Rôle</th><th>Texte</th><th>Ordre</th><th>Statut</th><th className="text-end">Actions</th></tr></thead>
               <tbody>
-                {liste.map((t) => (
+                {elements.map((t) => (
                   <tr key={t.id}>
                     <td className="fw">{t.nom}</td>
                     <td>{valeurOuTiret(t.role)}</td>
@@ -114,6 +117,7 @@ export default function Temoignages() {
             </table>
           </div>
         )}
+        <Pagination {...pagination} />
       </section>
 
       {modal === 'form' && (

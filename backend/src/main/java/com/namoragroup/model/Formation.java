@@ -1,5 +1,6 @@
 package com.namoragroup.model;
 
+import com.namoragroup.model.enums.ModeFormation;
 import com.namoragroup.model.enums.StatutFormation;
 import jakarta.persistence.*;
 
@@ -24,9 +25,13 @@ public class Formation extends AbstractEntity {
 
     private String imageCouverture;
     private String duree;
+    private Integer nombreJours;
     private LocalDate dateDebut;
     private LocalDate dateFin;
     private String lieu;
+
+    @Enumerated(EnumType.STRING)
+    private ModeFormation modeFormation = ModeFormation.PRESENTIEL;
 
     private BigDecimal prix;
 
@@ -54,6 +59,10 @@ public class Formation extends AbstractEntity {
     public void setImageCouverture(String imageCouverture) { this.imageCouverture = imageCouverture; }
     public String getDuree() { return duree; }
     public void setDuree(String duree) { this.duree = duree; }
+    public Integer getNombreJours() { return nombreJours; }
+    public void setNombreJours(Integer nombreJours) { this.nombreJours = nombreJours; }
+    public ModeFormation getModeFormation() { return modeFormation; }
+    public void setModeFormation(ModeFormation modeFormation) { this.modeFormation = modeFormation; }
     public LocalDate getDateDebut() { return dateDebut; }
     public void setDateDebut(LocalDate dateDebut) { this.dateDebut = dateDebut; }
     public LocalDate getDateFin() { return dateFin; }

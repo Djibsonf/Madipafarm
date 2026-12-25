@@ -5,6 +5,7 @@ import DashModal from '../../../components/dash/DashModal'
 import { Champ, Zone, Select, ChampImage } from '../../../components/dash/DashForm'
 import { useFormulaire } from '../../../components/dash/useFormulaire'
 import { ETAT_PUBLICATION, libelle, tonStatut, valeurOuTiret } from '../../../components/dash/libelles'
+import Pagination, { usePagination } from '../../../components/dash/Pagination'
 
 const VIDE = { titre: '', sousTitre: '', texte: '', imageUrl: '', statut: 'PUBLIE' }
 
@@ -59,6 +60,8 @@ export default function Pages() {
     }
   }
 
+  const { elements, ...pagination } = usePagination(liste)
+
   return (
     <div className="dash-page">
       <section className="dash-panel">
@@ -70,7 +73,7 @@ export default function Pages() {
             <table className="dash-table">
               <thead><tr><th>Page</th><th>Clé</th><th>Sous-titre</th><th>Statut</th><th className="text-end">Actions</th></tr></thead>
               <tbody>
-                {liste.map((p) => (
+                {elements.map((p) => (
                   <tr key={p.id}>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -92,6 +95,7 @@ export default function Pages() {
             </table>
           </div>
         )}
+        <Pagination {...pagination} />
       </section>
 
       {edition && (

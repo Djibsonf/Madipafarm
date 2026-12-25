@@ -5,6 +5,7 @@ import { usePublic } from '../context/PublicContext'
 import { Link } from 'react-router-dom'
 import { FaArrowRight, FaBookOpen, FaCalendarDays, FaLaptop, FaLocationDot, FaPeopleGroup, FaTractor, FaUsers, FaSeedling, FaFish, FaCow } from 'react-icons/fa6'
 import { GiSheep } from 'react-icons/gi'
+import ImageAgrandie from '../components/Agrandir'
 
 const icones = [FaCow, FaCow, GiSheep, FaFish, FaSeedling, FaTractor]
 
@@ -21,8 +22,8 @@ export default function Formations() {
             {formations.map((f, i) => {
               const Icon = icones[i % icones.length] || FaSeedling
               return <article className={`formation-card reveal ${i % 2 ? 'from-right' : 'from-left'}`} key={f.id} id={f.id}>
-                {f.image && <div className="formation-photo"><img src={mediaUrl(f.image)} alt={f.titre} /></div>}
-                <Icon className="formation-icon" /><span className="cat">{f.reservable ? 'Inscriptions ouvertes' : 'Complet / clôturée'}</span>
+                {f.image && <div className="formation-photo"><ImageAgrandie src={mediaUrl(f.image)} alt={f.titre} /></div>}
+                <Icon className="formation-icon" /><span className="cat">{f.chargement ? 'Chargement…' : 'Inscriptions ouvertes'}</span>
                 <h2>{f.titre}</h2><p>{f.description}</p>
                 <div className="infos-formation">
                   {f.duree && <span><FaBookOpen /> {f.duree}</span>}
@@ -37,7 +38,8 @@ export default function Formations() {
                   {f.conditions && <p>Conditions : {f.conditions}</p>}
                 </details>}
                 <div className="actions">
-                  {f.reservable ? <Link className="btn" to={`/reservation/${f.id}`}>Réserver une place <FaArrowRight /></Link> : <button className="btn" disabled>Complet</button>}
+                  {f.chargement ? <button className="btn" disabled>Chargement…</button>
+                    : <Link className="btn" to={`/reservation/${f.id}`}>Inscrire <FaArrowRight /></Link>}
                   <a href={WA(`Bonjour Madipafarm, je souhaite des informations sur la formation : ${f.titre}.`)} target="_blank" rel="noreferrer">WhatsApp</a>
                 </div>
               </article>

@@ -77,10 +77,6 @@ public class InscriptionService {
         if (repository.existsByFormationIdAndTelephone(formation.getId(), tel)) {
             throw new BusinessException("Cette personne est déjà inscrite à cette formation.", HttpStatus.CONFLICT);
         }
-        long occupees = formations.placesOccupees(formation.getId());
-        if (occupees >= formation.getPlacesMax()) {
-            throw new BusinessException("Le nombre de places est atteint pour cette formation.", HttpStatus.CONFLICT);
-        }
 
         Client client = req.clientId() != null ? clients.findById(req.clientId())
                 : clients.obtenirOuCreer(req.nom(), tel, req.email(), req.localite(),
@@ -138,8 +134,8 @@ public class InscriptionService {
     @Transactional
     public void supprimer(Long id) {
         Inscription i = findById(id);
-        if (i.getStatut() != StatutInscription.ANNULEE && i.getStatut() != StatutInscription.REFUSEE) {
-            throw new BusinessException("Annulez ou refusez l'inscription avant de la supprimer.", HttpStatus.CONFLICT);
+        if (i.getStatut() != StatutInscription.ANNULEE) {
+            throw new BusinessException("Annulez l'inscription avant de la supprimer.", HttpStatus.CONFLICT);
         }
         repository.delete(i);
         audit.record("SUPPRESSION", "Inscription", id, i.getReference());

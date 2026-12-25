@@ -6,6 +6,7 @@ import { formatDate } from '../data'
 import { mediaUrl } from '../services/api'
 import { usePublic } from '../context/PublicContext'
 import produitsImg from '../assets/produits.webp'
+import ImageAgrandie from './Agrandir'
 
 const IconesOvinCaprin = () => <><GiSheep /><GiGoat /></>
 const icones = { bovins: GiCow, 'ovins-caprins': IconesOvinCaprin, aviculture: GiChicken, agriculture: GiWheat, pisciculture: FaFish }
@@ -40,18 +41,16 @@ export const Activites = () => {
 export const SelectionProduits = () => {
   const { produits } = usePublic()
   if (!produits.length) return null
-  const vedettes = produits.filter((p) => p.enVedette)
-  const liste = (vedettes.length ? vedettes : produits).slice(0, 3)
+  const liste = produits.slice(0, 3)
   return (
     <section className="selection reveal from-right">
       <Wave c="#fdfaf0" />
       <Titre sous="Des produits issus de nos filières, sur demande ou sur commande.">Une sélection de nos produits</Titre>
       <div className="wrap cartes">
         {liste.map((p) => (
-          <article key={p.id} className="carte-produit"><img src={mediaUrl(p.image)} alt={p.nom} />
+          <article key={p.id} className="carte-produit"><ImageAgrandie src={mediaUrl(p.image)} alt={p.nom} />
             <div><span className="cat">{p.categorie}</span><h3>{p.nom}</h3><p>{p.description}</p>
               <b>{p.prix != null ? `${p.prix} FCFA` : 'Sur demande'}</b><span className="dispo">{p.disponible ? 'Disponible' : 'Indisponible'}</span>
-              <Link to={`/nos-produits#${p.id}`}>Commander <FaArrowRight /></Link>
             </div>
           </article>
         ))}
@@ -80,7 +79,7 @@ export const Galerie = () => {
   return (
     <section className="galerie reveal from-left">
       <Titre>La vie à Madipafarm</Titre>
-      <div className="wrap cartes">{photos.map((p) => <img key={p.id} src={mediaUrl(p.miniature || p.src)} alt={p.titre || 'La vie à la ferme'} />)}</div>
+      <div className="wrap cartes">{photos.map((p) => <ImageAgrandie key={p.id} src={mediaUrl(p.src || p.miniature)} alt={p.titre || 'La vie à la ferme'} />)}</div>
     </section>
   )
 }
@@ -93,7 +92,7 @@ export const ActualitesBloc = () => {
       <Titre sous="Événements, annonces et vie de la ferme.">Actualités et événements</Titre>
       <div className="wrap cartes">
         {actualites.slice(0, 3).map((a) => (
-          <article key={a.id} className="carte-actu"><img src={mediaUrl(a.image)} alt={a.titre} />
+          <article key={a.id} className="carte-actu"><ImageAgrandie src={mediaUrl(a.image)} alt={a.titre} />
             <div><span className="cat">{a.categorie}{a.date ? ` · ${formatDate(a.date)}` : ''}</span><h3>{a.titre}</h3><p>{a.description}</p></div>
           </article>
         ))}

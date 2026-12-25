@@ -8,10 +8,7 @@ export const ETAT_PUBLICATION = [
 
 export const STATUT_COMMANDE = [
   { value: 'NOUVELLE', label: 'Nouvelle' },
-  { value: 'EN_ATTENTE_CONFIRMATION', label: 'En attente de confirmation' },
   { value: 'CONFIRMEE', label: 'Confirmée' },
-  { value: 'EN_PREPARATION', label: 'En préparation' },
-  { value: 'PRETE', label: 'Prête' },
   { value: 'LIVREE_RETIREE', label: 'Livrée / Retirée' },
   { value: 'ANNULEE', label: 'Annulée' },
 ]
@@ -19,9 +16,8 @@ export const STATUT_COMMANDE = [
 export const STATUT_INSCRIPTION = [
   { value: 'EN_ATTENTE', label: 'En attente' },
   { value: 'CONFIRMEE', label: 'Confirmée' },
-  { value: 'REFUSEE', label: 'Refusée' },
-  { value: 'ANNULEE', label: 'Annulée' },
   { value: 'TERMINEE', label: 'Terminée' },
+  { value: 'ANNULEE', label: 'Annulée' },
 ]
 
 export const STATUT_FORMATION = [
@@ -38,10 +34,24 @@ export const ROLES = [
   { value: 'CLIENT', label: 'Client' },
 ]
 
+export const ROLES_CREATION = ROLES.filter((r) => r.value !== 'CLIENT')
+
 export const ORIGINES_CLIENT = [
   { value: 'SITE_WEB', label: 'Site web' },
   { value: 'MANUEL', label: 'Ajout manuel' },
   { value: 'COMPTE', label: 'Compte client' },
+]
+
+export const CATEGORIES_ACTUALITE = [
+  { value: 'Actualité', label: 'Actualité' },
+  { value: 'Formation', label: 'Formation' },
+  { value: 'Engagement', label: 'Engagement' },
+  { value: 'Événement', label: 'Événement' },
+]
+
+export const MODES_FORMATION = [
+  { value: 'PRESENTIEL', label: 'Présentiel' },
+  { value: 'EN_LIGNE', label: 'En ligne' },
 ]
 
 export const CATEGORIES_GALERIE = [
@@ -60,7 +70,7 @@ export const libelle = (liste, valeur) => labelDe(liste, valeur)
 
 export const tonStatut = (valeur) => {
   if (['ANNULEE', 'REFUSEE', 'MASQUE', 'DEPUBLIE', 'CLOTUREE'].includes(valeur)) return 'tone-red'
-  if (['NOUVELLE', 'EN_ATTENTE', 'EN_ATTENTE_CONFIRMATION', 'BROUILLON'].includes(valeur)) return 'tone-yellow'
+  if (['NOUVELLE', 'EN_ATTENTE', 'BROUILLON'].includes(valeur)) return 'tone-yellow'
   return ''
 }
 

@@ -10,9 +10,10 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-/** Envoi des e-mails transactionnels HTML aux couleurs de Madipafarm. */
+/** Envoi asynchrone des e-mails transactionnels HTML aux couleurs de Madipafarm. */
 @Service
 public class MailService {
 
@@ -46,6 +47,7 @@ public class MailService {
         }
     }
 
+    @Async("mailExecutor")
     public void verification(String to, String nom, String code) {
         String lien = frontUrl + "/inscription?email=" + enc(to) + "&code=" + enc(code);
         envoyer(to, "Votre code de vérification Madipafarm",
@@ -56,6 +58,7 @@ public class MailService {
                         "Si vous n’avez pas créé de compte, ignorez cet e-mail.", parametres.get()));
     }
 
+    @Async("mailExecutor")
     public void reinitialisation(String to, String nom, String code) {
         String lien = frontUrl + "/mot-de-passe-oublie?email=" + enc(to);
         envoyer(to, "Réinitialisation de votre mot de passe Madipafarm",
@@ -66,6 +69,7 @@ public class MailService {
                         "Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail.", parametres.get()));
     }
 
+    @Async("mailExecutor")
     public void motDePasseModifie(String to, String nom) {
         envoyer(to, "Mot de passe modifié — Madipafarm",
                 MailTemplate.construire("Compte sécurisé", salutation(nom),
@@ -76,6 +80,19 @@ public class MailService {
                         parametres.get()));
     }
 
+    @Async("mailExecutor")
+    public void motDePasseReinitialise(String to, String nom, String motDePasse) {
+        envoyer(to, "Mot de passe réinitialisé — Madipafarm",
+                MailTemplate.construire("Nouveau mot de passe", salutation(nom),
+                        "Un administrateur a réinitialisé le mot de passe de votre compte Madipafarm.<br><br>"
+                                + "Votre nouveau mot de passe temporaire est : <b>" + e(motDePasse) + "</b>"
+                                + "<br><br>Connectez-vous puis changez-le depuis la page « Changer mot de passe ».",
+                        null, "Se connecter", frontUrl + "/connexion",
+                        "Si vous n’êtes pas à l’origine de cette demande, contactez-nous immédiatement.",
+                        parametres.get()));
+    }
+
+    @Async("mailExecutor")
     public void bienvenue(String to, String nom) {
         envoyer(to, "Bienvenue chez Madipafarm !",
                 MailTemplate.construire("Votre compte est activé", salutation(nom),
@@ -86,6 +103,7 @@ public class MailService {
                         parametres.get()));
     }
 
+    @Async("mailExecutor")
     public void confirmationCommande(String to, String nom, String reference, String total) {
         envoyer(to, "Confirmation de votre commande " + reference,
                 MailTemplate.construire("Commande enregistrée", salutation(nom),
@@ -96,6 +114,7 @@ public class MailService {
                         "Aucun paiement en ligne n’est demandé à ce stade.", parametres.get()));
     }
 
+    @Async("mailExecutor")
     public void confirmationInscription(String to, String nom, String reference, String formation) {
         envoyer(to, "Confirmation de votre inscription " + reference,
                 MailTemplate.construire("Inscription enregistrée", salutation(nom),
@@ -105,6 +124,7 @@ public class MailService {
                         "Merci de nous contacter pour toute question sur les modalités.", parametres.get()));
     }
 
+    @Async("mailExecutor")
     public void accuseContact(String to, String nom) {
         envoyer(to, "Votre message a bien été reçu — Madipafarm",
                 MailTemplate.construire("Message reçu", salutation(nom),

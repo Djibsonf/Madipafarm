@@ -3,10 +3,9 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { usePublic } from '../context/PublicContext'
 import { mediaUrl } from '../services/api'
-import { GiCow, GiSheep, GiGoat, GiChicken, GiWheat, GiMilkCarton } from 'react-icons/gi'
-import { FaDrumstickBite, FaEgg, FaFish } from 'react-icons/fa6'
-
-const IconesOvinCaprin = () => <span className="icones-ovins"><GiSheep /><GiGoat /></span>
+import { GiCow, GiSheep, GiGoat, GiChicken, GiWheat } from 'react-icons/gi'
+import { FaFish } from 'react-icons/fa6'
+import { iconeProduit, IconesOvinCaprin } from '../utils/iconesProduits'
 
 const iconesActivites = {
   bovins: GiCow,
@@ -14,14 +13,6 @@ const iconesActivites = {
   aviculture: GiChicken,
   agriculture: GiWheat,
   pisciculture: FaFish,
-}
-const iconesProduits = {
-  lait: GiMilkCarton,
-  bovins: FaDrumstickBite,
-  'ovins-caprins': IconesOvinCaprin,
-  volaille: FaEgg,
-  agricoles: GiWheat,
-  poissons: FaFish,
 }
 
 export default function Navbar() {
@@ -44,7 +35,7 @@ export default function Navbar() {
       <nav className={open ? 'open' : ''}>
         <NavLink to="/" onClick={() => setOpen(false)}><i className="bi bi-house-door"></i> Accueil</NavLink>
         {Menu({ to: '/nos-activites', icon: 'bi-grid', titre: 'Nos activités', items: activites.map((a) => [a.id, a.titre, iconesActivites[a.id]]) })}
-        {Menu({ to: '/nos-produits', icon: 'bi-basket', titre: 'Nos produits', items: produits.map((p) => [p.id, p.nom, iconesProduits[p.id]]) })}
+        {Menu({ to: '/nos-produits', icon: 'bi-basket', titre: 'Nos produits', items: produits.map((p) => [p.id, p.nom, iconeProduit(p)]) })}
         <NavLink to="/formations" onClick={() => setOpen(false)}><i className="bi bi-mortarboard"></i> Formations</NavLink>
         <NavLink to="/apropos" onClick={() => setOpen(false)}><i className="bi bi-info-circle"></i> À propos</NavLink>
         <NavLink to="/contact" onClick={() => setOpen(false)}><i className="bi bi-envelope"></i> Contact</NavLink>

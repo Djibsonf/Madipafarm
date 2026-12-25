@@ -7,6 +7,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.*;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
@@ -46,6 +47,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest()
                 .body(build(HttpStatus.BAD_REQUEST, "Requête invalide",
                         "Les données transmises sont invalides ou le fichier est trop volumineux."));
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ProblemDetail> handleMethodNotAllowed(HttpRequestMethodNotSupportedException ex) {
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                .body(build(HttpStatus.METHOD_NOT_ALLOWED, "Méthode non autorisée",
+                        "Cette opération n'est pas autorisée sur cette ressource."));
     }
 
     @ExceptionHandler(NoResourceFoundException.class)

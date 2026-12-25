@@ -10,7 +10,6 @@ public record CommandeRequest(
         String email,
         String localite,
         String commentaire,
-        String observationsInternes,
         boolean manuelle,
         @NotEmpty(message = "Le panier ne peut pas être vide.") List<LigneCommandeRequest> lignes
 ) {}

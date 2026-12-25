@@ -101,8 +101,11 @@ public class AuthService {
             throw new BusinessException("E-mail ou mot de passe erronés.", HttpStatus.UNAUTHORIZED);
         }
         if (!u.isActif()) {
-            throw new BusinessException("Vérifiez votre adresse e-mail avec le code reçu avant de vous connecter.",
-                    HttpStatus.FORBIDDEN);
+            if (u.getCodeVerification() != null) {
+                throw new BusinessException("Vérifiez votre adresse e-mail avec le code reçu avant de vous connecter.",
+                        HttpStatus.FORBIDDEN);
+            }
+            throw new BusinessException("Compte désactivé, contactez l'administrateur.", HttpStatus.FORBIDDEN);
         }
         if (!encoder.matches(password == null ? "" : password, u.getPasswordHash())) {
             throw new BusinessException("E-mail ou mot de passe erronés.", HttpStatus.UNAUTHORIZED);

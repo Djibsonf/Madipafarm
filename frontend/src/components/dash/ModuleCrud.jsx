@@ -4,6 +4,7 @@ import { useToast } from '../Toast'
 import DashModal, { Confirmation } from './DashModal'
 import { Champ, Zone, Select, Bascule, ChampImage } from './DashForm'
 import { useFormulaire } from './useFormulaire'
+import Pagination, { usePagination } from './Pagination'
 import { lireUtilisateur } from '../../services/session'
 import { isAdminUser } from '../../utils/roles'
 
@@ -103,6 +104,7 @@ export default function ModuleCrud({
       return true
     })
   }, [liste, q, recherche, filtres, filtresValeurs])
+  const { elements, ...pagination } = usePagination(visibles)
 
   const ouvrirCreation = () => {
     setEditionId(null)
@@ -283,7 +285,7 @@ export default function ModuleCrud({
           {filtres.map((f) => (
             <select
               key={f.nom}
-              className="dash-control dash-select"
+              className="dash-select"
               aria-label={f.label}
               value={filtresValeurs[f.nom] || ''}
               onChange={(e) => setFiltresValeurs((v) => ({ ...v, [f.nom]: e.target.value }))}
@@ -309,7 +311,7 @@ export default function ModuleCrud({
               </tr>
             </thead>
             <tbody>
-              {visibles.map((item) => (
+              {elements.map((item) => (
                 <tr key={item.id}>
                   {colonnes.map((c) => (
                     <td key={c.label} className={c.classe || ''}>{c.rendu ? c.rendu(item) : (item[c.nom] ?? '—')}</td>
@@ -337,6 +339,7 @@ export default function ModuleCrud({
           </table>
         </div>
       )}
+      <Pagination {...pagination} />
 
       {modal === 'form' && (
         <DashModal title={editionId ? `Modifier — ${titreModale || titre}` : `Ajouter — ${titreModale || titre}`} onClose={() => !envoi && setModal(null)} large={large}>

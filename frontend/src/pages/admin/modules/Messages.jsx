@@ -4,6 +4,7 @@ import { useToast } from '../../../components/Toast'
 import DashModal, { Confirmation } from '../../../components/dash/DashModal'
 import { Zone } from '../../../components/dash/DashForm'
 import { fmtDateHeure, valeurOuTiret } from '../../../components/dash/libelles'
+import Pagination, { usePagination } from '../../../components/dash/Pagination'
 
 export default function Messages() {
   const { montrer } = useToast()
@@ -89,6 +90,7 @@ export default function Messages() {
     if (filtre === 'archives') return m.archive
     return !m.archive
   })
+  const { elements, ...pagination } = usePagination(filtres)
 
   return (
     <div className="dash-page">
@@ -109,7 +111,7 @@ export default function Messages() {
             <table className="dash-table">
               <thead><tr><th>Expéditeur</th><th>Téléphone</th><th>Message</th><th>Date</th><th>État</th><th className="text-end">Actions</th></tr></thead>
               <tbody>
-                {filtres.map((m) => (
+                {elements.map((m) => (
                   <tr key={m.id}>
                     <td className="fw">{m.nom}</td>
                     <td>{m.telephone}</td>
@@ -131,6 +133,7 @@ export default function Messages() {
             </table>
           </div>
         )}
+        <Pagination {...pagination} />
       </section>
 
       {cible && (

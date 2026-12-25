@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { get } from '../../../services/api'
 import { useToast } from '../../../components/Toast'
 import { fmtDate, tonNiveau } from '../../../components/dash/libelles'
+import Pagination, { usePagination } from '../../../components/dash/Pagination'
 
 export default function Alertes() {
   const { montrer } = useToast()
@@ -24,6 +25,7 @@ export default function Alertes() {
   useEffect(() => { charger() }, [charger])
 
   const visibles = liste.filter((a) => !filtre || a.niveau === filtre)
+  const { elements, ...pagination } = usePagination(visibles)
 
   return (
     <div className="dash-page">
@@ -35,7 +37,7 @@ export default function Alertes() {
           </button>
         </div>
         <div className="dash-toolbar">
-          <select className="dash-control dash-select" aria-label="Niveau" value={filtre} onChange={(e) => setFiltre(e.target.value)}>
+          <select className="dash-select" aria-label="Niveau" value={filtre} onChange={(e) => setFiltre(e.target.value)}>
             <option value="">Tous les niveaux</option>
             <option value="CRITIQUE">Critique</option>
             <option value="AVERTISSEMENT">Avertissement</option>
@@ -46,7 +48,7 @@ export default function Alertes() {
           <p className="dash-empty">Aucune alerte pour le moment.</p>
         ) : (
           <div className="dash-alert-list">
-            {visibles.map((a, i) => (
+            {elements.map((a, i) => (
               <div key={`${a.entite}-${a.entiteId}-${i}`} className={`dash-alert-item ${a.niveau}`}>
                 <div className="dash-alert-titre">
                   <span className={`dash-badge ${tonNiveau(a.niveau)}`}>{a.niveau === 'CRITIQUE' ? 'Critique' : a.niveau === 'AVERTISSEMENT' ? 'Avertissement' : 'Info'}</span>
@@ -58,6 +60,7 @@ export default function Alertes() {
             ))}
           </div>
         )}
+        <Pagination {...pagination} />
       </section>
     </div>
   )

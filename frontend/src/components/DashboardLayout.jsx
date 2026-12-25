@@ -21,7 +21,6 @@ export default function DashboardLayout({
   menuLinks = [],
   roleLabel: roleLabelProp = '',
   unreadEndpoint,
-  footerLink,
   fallbackTitle = 'Mon espace',
 }) {
   const { parametres } = usePublic()
@@ -148,7 +147,11 @@ export default function DashboardLayout({
                 const badge = badgeValue(item)
                 return (
                   <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
-                    <span className="sidebar-link-icon"><i className={`bi ${item.icon}`} aria-hidden="true" /></span>
+                    <span className="sidebar-link-icon">
+                      {typeof item.icon === 'string'
+                        ? <i className={`bi ${item.icon}`} aria-hidden="true" />
+                        : item.icon}
+                    </span>
                     <span className="sidebar-link-label">{item.label}</span>
                     {badge > 0 && <span className="sidebar-link-badge">{badge > 99 ? '99+' : badge}</span>}
                     <i className="bi bi-chevron-right sidebar-link-arrow" aria-hidden="true" />
@@ -158,14 +161,12 @@ export default function DashboardLayout({
             </div>
           ))}
         </nav>
-        {footerLink && (
-          <div className="sidebar-footer">
-            <Link className="sidebar-action-link" to={footerLink.to}>
-              <i className={`bi ${footerLink.icon || 'bi-arrow-left'}`} aria-hidden="true" />
-              <span>{footerLink.label}</span>
-            </Link>
-          </div>
-        )}
+        <div className="sidebar-footer">
+          <button type="button" className="sidebar-action-link" onClick={handleLogout}>
+            <i className="bi bi-box-arrow-right" aria-hidden="true" />
+            <span>Déconnexion</span>
+          </button>
+        </div>
       </aside>
 
       <div className="dashboard-main">

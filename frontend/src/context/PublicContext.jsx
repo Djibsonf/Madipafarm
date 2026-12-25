@@ -1,13 +1,27 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { get } from '../services/api'
-import { CATEGORIES_GALERIE, setWhatsapp } from '../data'
+import { ACTIVITES_FALLBACK, CATEGORIES_GALERIE, FORMATIONS_FALLBACK, setWhatsapp } from '../data'
 
 const PublicContext = createContext(null)
+const CACHE_KEY = 'madipafarm_public_home'
+
+const lireCache = () => {
+  try { return JSON.parse(sessionStorage.getItem(CACHE_KEY)) || null } catch { return null }
+}
+
+const ecrireCache = (d) => {
+  try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(d)) } catch { /* stockage indisponible */ }
+}
 
 const enListe = (v) => (Array.isArray(v) ? v : String(v || '').split(/\r?\n|;/).map((s) => s.trim()).filter(Boolean))
 
 export function PublicProvider({ children }) {
-  const [data, setData] = useState(null)
+  const [data, setData] = useState(() => {
+    const cache = lireCache()
+    if (cache?.parametres?.whatsapp) setWhatsapp(cache.parametres.whatsapp)
+    return cache || { activites: ACTIVITES_FALLBACK, formations: FORMATIONS_FALLBACK }
+  })
+  const [pret, setPret] = useState(() => !!lireCache())
 
   useEffect(() => {
     let actif = true
@@ -15,7 +29,9 @@ export function PublicProvider({ children }) {
       .then((d) => {
         if (!actif || !d) return
         if (d.parametres?.whatsapp) setWhatsapp(d.parametres.whatsapp)
+        ecrireCache(d)
         setData(d)
+        setPret(true)
       })
       .catch(() => {})
     return () => { actif = false }
@@ -42,7 +58,6 @@ export function PublicProvider({ children }) {
     categorie: p.categorie || '',
     prix: p.prix ?? null,
     disponible: p.disponible !== false,
-    enVedette: !!p.enVedette,
     image: p.images?.[0] || '',
     infos: p.informationsComplementaires || '',
   }))
@@ -65,6 +80,7 @@ export function PublicProvider({ children }) {
     conditions: f.conditionsParticipation || '',
     statut: f.statut,
     reservable: !!f.reservable,
+    chargement: !pret,
   }))
 
   const galerie = (data?.galerie || []).map((p) => ({
@@ -97,7 +113,7 @@ export function PublicProvider({ children }) {
 
   return (
     <PublicContext.Provider value={{
-      pret: !!data, parametres, pages, activites, produits, categoriesProduits,
+      pret, parametres, pages, activites, produits, categoriesProduits,
       formations, galerie, actualites, temoignages,
     }}>
       {children}

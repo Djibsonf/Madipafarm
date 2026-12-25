@@ -7,7 +7,7 @@ const NAV_SECTIONS = [
     items: [
       { to: '/compte', label: 'Tableau de bord', icon: 'bi-grid-1x2-fill', end: true },
       { to: '/compte/commandes', label: 'Mes commandes', icon: 'bi-bag-check-fill' },
-      { to: '/compte/reservations', label: 'Mes réservations', icon: 'bi-calendar-check-fill' },
+      { to: '/compte/formations', label: 'Mes formations', icon: 'bi-mortarboard-fill' },
     ],
   },
   {
@@ -22,7 +22,8 @@ const NAV_SECTIONS = [
 const PAGE_TITLES = {
   '/compte': 'Tableau de bord',
   '/compte/commandes': 'Mes commandes',
-  '/compte/reservations': 'Mes réservations',
+  '/compte/formations': 'Mes formations',
+  '/compte/reservations': 'Mes formations',
   '/compte/notifications': 'Notifications',
   '/compte/profil': 'Mon profil',
   '/compte/changer-mot-de-passe': 'Changer mot de passe',
@@ -42,7 +43,6 @@ export default function ClientLayout() {
       fallbackPath={homePathFor}
       menuLinks={MENU_LINKS}
       roleLabel="Client"
-      footerLink={{ to: '/', label: 'Retour au site', icon: 'bi-globe' }}
       fallbackTitle="Mon espace"
     />
   )

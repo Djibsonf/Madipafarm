@@ -4,17 +4,36 @@ import { useToast } from '../../../components/Toast'
 import DashModal, { Confirmation } from '../../../components/dash/DashModal'
 import { Champ, Zone, Select, ChampImage } from '../../../components/dash/DashForm'
 import { useFormulaire } from '../../../components/dash/useFormulaire'
-import { STATUT_FORMATION, libelle, tonStatut, fmtDate, fmtMontant, valeurOuTiret } from '../../../components/dash/libelles'
+import { STATUT_FORMATION, MODES_FORMATION, libelle, tonStatut, fmtDate, fmtMontant, valeurOuTiret } from '../../../components/dash/libelles'
+import Pagination, { usePagination } from '../../../components/dash/Pagination'
+import { normaliser } from '../../../utils/input'
 
 const VIDE = {
-  titre: '', description: '', objectifs: '', programme: '', imageCouverture: '', duree: '',
-  dateDebut: '', dateFin: '', lieu: '', prix: '', placesMax: '', dateLimiteInscription: '',
-  conditionsParticipation: '', statut: 'BROUILLON',
+  titre: '', description: '', objectifs: '', programme: '', imageCouverture: '',
+  nombreJours: '', dateDebut: '', dateFin: '', lieu: '', modeFormation: 'PRESENTIEL',
+  prix: '', placesMax: '', dateLimiteInscription: '', conditionsParticipation: '', statut: 'BROUILLON',
+}
+
+const ajouterJours = (debut, jours) => {
+  if (!debut || !jours || Number(jours) < 1) return ''
+  const d = new Date(`${debut}T00:00:00`)
+  if (Number.isNaN(d.getTime())) return ''
+  d.setDate(d.getDate() + Number(jours) - 1)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+const joursEntre = (debut, fin) => {
+  if (!debut || !fin) return ''
+  const a = new Date(`${debut}T00:00:00`)
+  const b = new Date(`${fin}T00:00:00`)
+  if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return ''
+  const n = Math.round((b - a) / 86400000) + 1
+  return n > 0 ? String(n) : ''
 }
 
 export default function Formations() {
   const { montrer } = useToast()
-  const { form, set, remplir, vider } = useFormulaire(VIDE)
+  const { form, set, setForm, remplir, vider } = useFormulaire(VIDE)
   const [liste, setListe] = useState([])
   const [chargement, setChargement] = useState(true)
   const [modal, setModal] = useState(null)
@@ -40,8 +59,10 @@ export default function Formations() {
     setEditionId(f.id)
     remplir({
       titre: f.titre || '', description: f.description || '', objectifs: f.objectifs || '',
-      programme: f.programme || '', imageCouverture: f.imageCouverture || '', duree: f.duree || '',
+      programme: f.programme || '', imageCouverture: f.imageCouverture || '',
+      nombreJours: f.nombreJours ? String(f.nombreJours) : joursEntre(f.dateDebut, f.dateFin),
       dateDebut: f.dateDebut || '', dateFin: f.dateFin || '', lieu: f.lieu || '',
+      modeFormation: f.modeFormation || 'PRESENTIEL',
       prix: f.prix == null ? '' : String(f.prix), placesMax: f.placesMax == null ? '' : String(f.placesMax),
       dateLimiteInscription: f.dateLimiteInscription || '', conditionsParticipation: f.conditionsParticipation || '',
       statut: f.statut || 'BROUILLON',
@@ -49,10 +70,26 @@ export default function Formations() {
     setModal('form')
   }
 
+  /** Recalcule automatiquement la date de fin dès que début ou nombre de jours change. */
+  const majDates = (champ, type = 'texte') => (e) => {
+    const valeur = normaliser(e.target.value, type)
+    const suivant = { ...form, [champ]: valeur }
+    suivant.dateFin = ajouterJours(suivant.dateDebut, suivant.nombreJours)
+    setForm(suivant)
+  }
+
+  const majMode = (e) => {
+    const mode = e.target.value
+    setForm((c) => ({ ...c, modeFormation: mode, lieu: mode === 'EN_LIGNE' ? '' : c.lieu }))
+  }
+
   const enregistrer = async (e) => {
     e.preventDefault()
     if (!form.titre.trim()) { montrer('Le titre est obligatoire.', 'erreur'); return }
     if (form.placesMax === '' || Number(form.placesMax) < 1) { montrer('Le nombre de places doit être au moins 1.', 'erreur'); return }
+    if (!form.dateDebut || !form.nombreJours) { montrer('La date de début et le nombre de jours sont obligatoires.', 'erreur'); return }
+    if (form.modeFormation === 'PRESENTIEL' && !form.lieu.trim()) { montrer('Le lieu est obligatoire pour une formation en présentiel.', 'erreur'); return }
+    const jours = Number(form.nombreJours)
     setEnvoi(true)
     const payload = {
       titre: form.titre.trim(),
@@ -60,10 +97,12 @@ export default function Formations() {
       objectifs: form.objectifs.trim() || null,
       programme: form.programme.trim() || null,
       imageCouverture: form.imageCouverture.trim() || null,
-      duree: form.duree.trim() || null,
-      dateDebut: form.dateDebut || null,
-      dateFin: form.dateFin || null,
-      lieu: form.lieu.trim() || null,
+      nombreJours: jours,
+      duree: `${jours} ${jours > 1 ? 'jours' : 'jour'}`,
+      dateDebut: form.dateDebut,
+      dateFin: ajouterJours(form.dateDebut, jours),
+      modeFormation: form.modeFormation,
+      lieu: form.modeFormation === 'PRESENTIEL' ? form.lieu.trim() || null : null,
       prix: form.prix === '' ? null : Number(form.prix),
       placesMax: Number(form.placesMax),
       dateLimiteInscription: form.dateLimiteInscription || null,
@@ -97,6 +136,8 @@ export default function Formations() {
     }
   }
 
+  const { elements, ...pagination } = usePagination(liste)
+
   return (
     <div className="dash-page">
       <section className="dash-panel">
@@ -109,9 +150,9 @@ export default function Formations() {
         {chargement ? <p className="dash-empty">Chargement…</p> : liste.length === 0 ? <p className="dash-empty">Aucune formation pour le moment.</p> : (
           <div className="dash-table-wrap">
             <table className="dash-table">
-              <thead><tr><th>Formation</th><th>Dates</th><th>Lieu</th><th>Prix</th><th>Places</th><th>Statut</th><th className="text-end">Actions</th></tr></thead>
+              <thead><tr><th>Formation</th><th>Mode</th><th>Dates</th><th>Lieu</th><th>Prix</th><th>Places</th><th>Statut</th><th className="text-end">Actions</th></tr></thead>
               <tbody>
-                {liste.map((f) => (
+                {elements.map((f) => (
                   <tr key={f.id}>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -119,8 +160,9 @@ export default function Formations() {
                         <div className="fw">{f.titre}</div>
                       </div>
                     </td>
+                    <td><span className="dash-badge tone-grey">{libelle(MODES_FORMATION, f.modeFormation || 'PRESENTIEL')}</span></td>
                     <td className="muted">{fmtDate(f.dateDebut)}{f.dateFin ? ` → ${fmtDate(f.dateFin)}` : ''}</td>
-                    <td>{valeurOuTiret(f.lieu)}</td>
+                    <td>{f.modeFormation === 'EN_LIGNE' ? 'En ligne' : valeurOuTiret(f.lieu)}</td>
                     <td>{fmtMontant(f.prix)}</td>
                     <td>{f.placesOccupees ?? 0} / {f.placesMax ?? 0}</td>
                     <td><span className={`dash-badge ${tonStatut(f.statut)}`}>{libelle(STATUT_FORMATION, f.statut)}</span></td>
@@ -136,6 +178,7 @@ export default function Formations() {
             </table>
           </div>
         )}
+        <Pagination {...pagination} />
       </section>
 
       {modal === 'form' && (
@@ -143,10 +186,13 @@ export default function Formations() {
           <form className="dash-form" onSubmit={enregistrer}>
             <div className="dash-form-grid">
               <Champ label="Titre" name="titre" value={form.titre} onChange={set('titre')} requis span maxLength={180} />
-              <Champ label="Durée" name="duree" value={form.duree} onChange={set('duree')} placeholder="Ex : 3 jours" />
-              <Champ label="Lieu" name="lieu" value={form.lieu} onChange={set('lieu')} placeholder="Ex : Thiès" />
-              <Champ label="Date de début" name="dateDebut" value={form.dateDebut} onChange={set('dateDebut')} type="date" />
-              <Champ label="Date de fin" name="dateFin" value={form.dateFin} onChange={set('dateFin')} type="date" />
+              <Select label="Mode de formation" name="modeFormation" value={form.modeFormation} onChange={majMode} options={MODES_FORMATION} requis />
+              {form.modeFormation === 'PRESENTIEL' && (
+                <Champ label="Lieu" name="lieu" value={form.lieu} onChange={set('lieu')} requis placeholder="Ex : Madipafarm, Thiès" />
+              )}
+              <Champ label="Nombre de jours" name="nombreJours" value={form.nombreJours} onChange={majDates('nombreJours', 'entierPositif')} type="entierPositif" requis placeholder="Ex : 3" />
+              <Champ label="Date de début" name="dateDebut" value={form.dateDebut} onChange={majDates('dateDebut')} type="date" requis />
+              <Champ label="Date de fin (calculée)" name="dateFin" value={form.dateFin} onChange={set('dateFin')} type="date" disabled aide="Calculée automatiquement selon la date de début et le nombre de jours." />
               <Champ label="Prix (FCFA)" name="prix" value={form.prix} onChange={set('prix', 'decimal')} type="decimal" placeholder="Ex : 15000" />
               <Champ label="Nombre de places" name="placesMax" value={form.placesMax} onChange={set('placesMax', 'entierPositif')} type="entierPositif" requis placeholder="Ex : 20" />
               <Champ label="Date limite d’inscription" name="dateLimiteInscription" value={form.dateLimiteInscription} onChange={set('dateLimiteInscription')} type="date" />

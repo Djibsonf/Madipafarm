@@ -2,15 +2,19 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Layout, { PageHead } from '../components/Layout'
 import { useCart } from '../context/CartContext'
-import { post } from '../services/api'
-import { FaArrowRight, FaTrash, FaWhatsapp } from 'react-icons/fa6'
+import { post, mediaUrl } from '../services/api'
+import {
+  FaArrowRight, FaTrash, FaWhatsapp, FaBasketShopping, FaMinus, FaPlus,
+  FaCircleCheck, FaShieldHalved, FaClipboardList, FaLeaf,
+} from 'react-icons/fa6'
 import { WA } from '../data'
 import { chiffres, entierBorne, emailInput } from '../utils/input'
 
 const referenceLocale = () => 'MF-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(1000 + Math.random() * 9000)
+const montant = (v) => v ? `${v.toLocaleString('fr-FR')} FCFA` : 'Sur demande'
 
 export default function Commande() {
-  const { items, majQuantite, retirer, vider, total } = useCart()
+  const { items, majQuantite, retirer, vider, count, total } = useCart()
   const [form, setForm] = useState({ nom: '', telephone: '', email: '', localite: '', commentaire: '' })
   const [envoi, setEnvoi] = useState(false)
   const [confirmation, setConfirmation] = useState(null)
@@ -23,12 +27,8 @@ export default function Commande() {
   const valider = async (e) => {
     e.preventDefault()
     setEnvoi(true)
-    const payload = {
-      ...form,
-      lignes: items.map((i) => ({ produitId: i.id, quantite: i.quantite })),
-    }
     try {
-      const rep = await post('/commandes', payload)
+      const rep = await post('/commandes', { ...form, lignes: items.map((i) => ({ produitId: i.id, quantite: i.quantite })) })
       setConfirmation(rep.reference || referenceLocale())
       vider()
     } catch {
@@ -43,35 +43,75 @@ export default function Commande() {
       <section className="wrap split commande-page">
         {confirmation ? (
           <div className="confirmation reveal from-left">
+            <span className="confirmation-icone"><FaCircleCheck /></span>
             <h2>Commande enregistrée</h2>
-            <p>Votre numéro de commande est <b>{confirmation}</b>.</p>
+            <p>Votre numéro de commande est <span className="ref-badge">{confirmation}</span>.</p>
             <p>L’équipe Madipafarm vous contactera par téléphone ou WhatsApp pour confirmer les produits, le prix, la livraison ou le retrait.</p>
-            <a className="btn jaune" href={WA(`Bonjour Madipafarm, je souhaite suivre ma commande ${confirmation}.`)} target="_blank" rel="noreferrer"><FaWhatsapp /> Suivre sur WhatsApp</a>
-            <Link className="btn contour" to="/nos-produits">Continuer mes achats <FaArrowRight /></Link>
+            <div className="confirmation-actions">
+              <a className="btn jaune" href={WA(`Bonjour Madipafarm, je souhaite suivre ma commande ${confirmation}.`)} target="_blank" rel="noreferrer"><FaWhatsapp /> Suivre sur WhatsApp</a>
+              <Link className="btn contour" to="/nos-produits">Continuer mes achats <FaArrowRight /></Link>
+            </div>
           </div>
         ) : (
           <>
-            <div className="reveal from-left">
-              <h2>Panier ({items.length})</h2>
-              {items.length === 0 ? <p>Votre panier est vide. <Link to="/nos-produits">Découvrir les produits</Link>.</p> : (
-                <div className="panier-liste">
-                  {items.map((i) => <div className="panier-ligne" key={i.id}>
-                    <img src={i.image} alt="" /><div><b>{i.nom}</b><span>{i.prix ? `${i.prix} FCFA` : 'Sur demande'}</span></div>
-                    <input type="text" inputMode="numeric" maxLength={2} value={i.quantite} onChange={(e) => { const v = entierBorne(e.target.value, 1, 99); if (v !== '') majQuantite(i.id, Number(v)) }} onBlur={() => majQuantite(i.id, Math.max(1, Math.min(99, Number(i.quantite) || 1)))} aria-label="Quantité" />
-                    <button type="button" onClick={() => retirer(i.id)} aria-label="Retirer"><FaTrash /></button>
-                  </div>)}
-                  <p className="total">Total estimé : <b>{total ? `${total} FCFA` : 'Sur demande'}</b></p>
+            <div className="panier-card reveal from-left">
+              <div className="panier-card-head">
+                <span className="panier-titre"><FaBasketShopping /> Votre panier</span>
+                <div className="panier-head-actions">
+                  <span className="panier-badge">{count} {count > 1 ? 'articles' : 'article'}</span>
+                  {items.length > 0 && <button type="button" className="panier-vider" onClick={vider}>Vider</button>}
                 </div>
+              </div>
+              {items.length === 0 ? (
+                <div className="panier-vide">
+                  <span className="panier-vide-icone"><FaLeaf /></span>
+                  <h3>Votre panier est encore vide</h3>
+                  <p>Parcourez nos produits frais issus de la ferme et ajoutez ceux qui vous intéressent.</p>
+                  <Link className="btn jaune" to="/nos-produits">Découvrir nos produits <FaArrowRight /></Link>
+                </div>
+              ) : (
+                <>
+                  <div className="panier-liste">
+                    {items.map((i) => (
+                      <div className="panier-ligne" key={i.id}>
+                        <div className="panier-photo">
+                          {i.image && <img src={mediaUrl(i.image)} alt={i.nom} onError={(e) => { e.currentTarget.style.display = 'none' }} />}
+                        </div>
+                        <div className="panier-infos">
+                          <b>{i.nom}</b>
+                          <span>{montant(i.prix)} / unité</span>
+                          {i.prix && <strong className="panier-sous-total">{montant(i.prix * i.quantite)}</strong>}
+                        </div>
+                        <div className="panier-qte" aria-label="Quantité">
+                          <button type="button" disabled={i.quantite <= 1} onClick={() => majQuantite(i.id, i.quantite - 1)} aria-label="Diminuer la quantité"><FaMinus /></button>
+                          <input type="text" inputMode="numeric" maxLength={2} value={i.quantite} onChange={(e) => { const v = entierBorne(e.target.value, 1, 99); if (v !== '') majQuantite(i.id, Number(v)) }} onBlur={() => majQuantite(i.id, Math.max(1, Math.min(99, Number(i.quantite) || 1)))} aria-label="Quantité" />
+                          <button type="button" disabled={i.quantite >= 99} onClick={() => majQuantite(i.id, i.quantite + 1)} aria-label="Augmenter la quantité"><FaPlus /></button>
+                        </div>
+                        <button type="button" className="panier-suppr" onClick={() => retirer(i.id)} aria-label="Retirer du panier"><FaTrash /></button>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="panier-totaux">
+                    <div><span>Articles</span><b>{count}</b></div>
+                    <div className="panier-total"><span>Total estimé</span><b>{montant(total)}</b></div>
+                    <p className="panier-note">Les prix et la disponibilité sont confirmés par l’équipe avant validation.</p>
+                  </div>
+                </>
               )}
             </div>
-            <form onSubmit={valider} className="reveal from-right">
-              <h2>Vos coordonnées</h2>
-              <label>Nom et prénom<input name="nom" value={form.nom} onChange={maj} required /></label>
-              <label>Téléphone<input name="telephone" type="tel" inputMode="numeric" maxLength={15} pattern="[0-9]{9,15}" value={form.telephone} onChange={maj} required /></label>
-              <label>Adresse e-mail (facultatif)<input name="email" type="email" autoComplete="email" value={form.email} onChange={maj} /></label>
-              <label>Localité ou adresse de livraison / retrait<input name="localite" value={form.localite} onChange={maj} required /></label>
-              <label>Commentaire (facultatif)<textarea name="commentaire" rows="3" value={form.commentaire} onChange={maj} /></label>
-              <button className="btn" type="submit" disabled={envoi || items.length === 0}>{envoi ? 'Envoi...' : 'Valider la commande'} <FaArrowRight /></button>
+
+            <form onSubmit={valider} className="commande-card reveal from-right">
+              <div className="commande-card-head">
+                <span><FaClipboardList /> Vos coordonnées</span>
+                <p>Pour confirmer votre commande et organiser la livraison ou le retrait.</p>
+              </div>
+              <label>Nom et prénom<input name="nom" value={form.nom} onChange={maj} placeholder="Votre nom complet" required /></label>
+              <label>Téléphone<input name="telephone" type="tel" inputMode="numeric" maxLength={15} pattern="[0-9]{9,15}" value={form.telephone} onChange={maj} placeholder="77 000 00 00" required /></label>
+              <label>Adresse e-mail (facultatif)<input name="email" type="email" autoComplete="email" value={form.email} onChange={maj} placeholder="vous@exemple.com" /></label>
+              <label>Localité ou adresse de livraison / retrait<input name="localite" value={form.localite} onChange={maj} placeholder="Thiès, quartier…" required /></label>
+              <label>Commentaire (facultatif)<textarea name="commentaire" rows="3" value={form.commentaire} onChange={maj} placeholder="Précisions sur les produits ou le créneau souhaité" /></label>
+              <button className="btn jaune commande-submit" type="submit" disabled={envoi || items.length === 0}>{envoi ? 'Envoi en cours…' : 'Valider la commande'} <FaArrowRight /></button>
+              <p className="commande-reassurance"><FaShieldHalved /> Aucun paiement en ligne · confirmation par téléphone ou WhatsApp</p>
             </form>
           </>
         )}

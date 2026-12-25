@@ -4,9 +4,12 @@ import { useToast } from '../../../components/Toast'
 import DashModal, { Confirmation } from '../../../components/dash/DashModal'
 import { Champ, Zone, Select, ChampImage } from '../../../components/dash/DashForm'
 import { useFormulaire } from '../../../components/dash/useFormulaire'
-import { ETAT_PUBLICATION, libelle, tonStatut, fmtDate, valeurOuTiret } from '../../../components/dash/libelles'
+import { ETAT_PUBLICATION, CATEGORIES_ACTUALITE, libelle, tonStatut, fmtDate, valeurOuTiret } from '../../../components/dash/libelles'
+import Pagination, { usePagination } from '../../../components/dash/Pagination'
 
 const aujourdHui = () => new Date().toISOString().slice(0, 10)
+const categoriesDe = (liste) => [...new Set([...CATEGORIES_ACTUALITE.map((c) => c.value), ...liste.map((a) => a.categorie).filter(Boolean)])]
+  .map((c) => ({ value: c, label: c }))
 const VIDE = { titre: '', description: '', categorie: '', imageUrl: '', datePublication: '', statut: 'PUBLIE' }
 
 export default function Actualites() {
@@ -45,6 +48,7 @@ export default function Actualites() {
   const enregistrer = async (e) => {
     e.preventDefault()
     if (!form.titre.trim()) { montrer('Le titre est obligatoire.', 'erreur'); return }
+    if (!form.categorie) { montrer('La catégorie est obligatoire.', 'erreur'); return }
     setEnvoi(true)
     const payload = {
       titre: form.titre.trim(),
@@ -81,6 +85,8 @@ export default function Actualites() {
     }
   }
 
+  const { elements, ...pagination } = usePagination(liste)
+
   return (
     <div className="dash-page">
       <section className="dash-panel">
@@ -95,7 +101,7 @@ export default function Actualites() {
             <table className="dash-table">
               <thead><tr><th>Actualité</th><th>Catégorie</th><th>Date</th><th>Statut</th><th className="text-end">Actions</th></tr></thead>
               <tbody>
-                {liste.map((a) => (
+                {elements.map((a) => (
                   <tr key={a.id}>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -118,6 +124,7 @@ export default function Actualites() {
             </table>
           </div>
         )}
+        <Pagination {...pagination} />
       </section>
 
       {modal === 'form' && (
@@ -125,7 +132,7 @@ export default function Actualites() {
           <form className="dash-form" onSubmit={enregistrer}>
             <div className="dash-form-grid">
               <Champ label="Titre" name="titre" value={form.titre} onChange={set('titre')} requis span maxLength={200} />
-              <Champ label="Catégorie" name="categorie" value={form.categorie} onChange={set('categorie')} maxLength={80} placeholder="Ex : Élevage" />
+              <Select label="Catégorie" name="categorie" value={form.categorie} onChange={set('categorie')} options={categoriesDe(liste)} requis />
               <Champ label="Date de publication" name="datePublication" value={form.datePublication} onChange={set('datePublication')} type="date" />
               <ChampImage label="Image" name="imageUrl" value={form.imageUrl} onChange={set('imageUrl', 'url')} span />
               <Zone label="Description" name="description" value={form.description} onChange={set('description')} rows={5} />

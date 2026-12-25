@@ -4,6 +4,7 @@ import { get, patch, del } from '../../../services/api'
 import { useToast } from '../../../components/Toast'
 import { Confirmation } from '../../../components/dash/DashModal'
 import { fmtDateHeure, valeurOuTiret } from '../../../components/dash/libelles'
+import Pagination, { usePagination } from '../../../components/dash/Pagination'
 
 const annoncer = () => window.dispatchEvent(new Event('madipafarm:notifications'))
 
@@ -71,6 +72,7 @@ export default function Notifications() {
   }
 
   const nonLues = liste.filter((n) => !n.lue).length
+  const { elements, ...pagination } = usePagination(liste)
 
   return (
     <div className="dash-page">
@@ -86,7 +88,7 @@ export default function Notifications() {
             <table className="dash-table">
               <thead><tr><th>Titre</th><th>Message</th><th>Date</th><th>État</th><th className="text-end">Actions</th></tr></thead>
               <tbody>
-                {liste.map((n) => (
+                {elements.map((n) => (
                   <tr key={n.id}>
                     <td className="fw">{valeurOuTiret(n.titre)}</td>
                     <td className="muted" style={{ maxWidth: 320 }}>{valeurOuTiret(n.message)}</td>
@@ -104,6 +106,7 @@ export default function Notifications() {
             </table>
           </div>
         )}
+        <Pagination {...pagination} />
       </section>
 
       {aSupprimer && (

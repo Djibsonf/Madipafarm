@@ -1,0 +1,5 @@
+/* Agrandissement des images de la vitrine */
+.image-agrandie { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(13, 30, 20, .86); cursor: zoom-out; }
+.image-agrandie img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 24px 60px rgba(0, 0, 0, .45); cursor: default; }
+.image-agrandie-fermer { position: absolute; top: 18px; right: 20px; width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .94); color: var(--color-vert-fonce); font-size: 1.1rem; cursor: pointer; }
+.image-agrandie-fermer:hover { background: #fff; }

@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/commandes")
@@ -59,11 +58,6 @@ public class CommandeController {
     @PatchMapping("/{id}/statut")
     public Commande statut(@PathVariable Long id, @RequestParam StatutCommande statut) {
         return service.changerStatut(id, statut);
-    }
-
-    @PatchMapping("/{id}/observations")
-    public Commande observer(@PathVariable Long id, @RequestBody Map<String, String> body) {
-        return service.observer(id, body.get("observations"));
     }
 
     @DeleteMapping("/{id}")

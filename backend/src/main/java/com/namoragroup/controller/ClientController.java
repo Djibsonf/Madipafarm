@@ -1,15 +1,13 @@
 package com.namoragroup.controller;
 
-import com.namoragroup.dto.request.ClientRequest;
 import com.namoragroup.model.Client;
 import com.namoragroup.service.*;
-import jakarta.validation.Valid;
-import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
 
+/** Consultation seule : les fiches clients sont créées par les commandes/inscriptions, jamais par l'administrateur. */
 @RestController
 @RequestMapping("/api/clients")
 public class ClientController {
@@ -43,20 +41,5 @@ public class ClientController {
     @GetMapping("/{id}/historique")
     public Map<String, Object> historique(@PathVariable Long id) {
         return clients.historique(id, commandes.findByClient(id), inscriptions.findByClient(id));
-    }
-
-    @PostMapping
-    public ResponseEntity<Client> creerManuel(@Valid @RequestBody ClientRequest req) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(clients.creerManuel(req));
-    }
-
-    @PutMapping("/{id}")
-    public Client modifier(@PathVariable Long id, @Valid @RequestBody ClientRequest req) {
-        return clients.modifier(id, req);
-    }
-
-    @PatchMapping("/{id}/actif")
-    public Client actif(@PathVariable Long id, @RequestParam boolean actif) {
-        return clients.changerActif(id, actif);
     }
 }

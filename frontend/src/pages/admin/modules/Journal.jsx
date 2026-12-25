@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { get } from '../../../services/api'
 import { useToast } from '../../../components/Toast'
 import { fmtDateHeure, valeurOuTiret } from '../../../components/dash/libelles'
+import Pagination, { usePagination } from '../../../components/dash/Pagination'
 
 export default function Journal() {
   const { montrer } = useToast()
@@ -26,6 +27,7 @@ export default function Journal() {
     e.preventDefault()
     charger(recherche.trim())
   }
+  const { elements, ...pagination } = usePagination(liste)
 
   return (
     <div className="dash-page">
@@ -45,7 +47,7 @@ export default function Journal() {
             <table className="dash-table">
               <thead><tr><th>Date</th><th>Acteur</th><th>Action</th><th>Entité</th><th>Détails</th></tr></thead>
               <tbody>
-                {liste.map((j) => (
+                {elements.map((j) => (
                   <tr key={j.id}>
                     <td className="muted">{fmtDateHeure(j.createdAt)}</td>
                     <td className="fw">{valeurOuTiret(j.acteur)}</td>
@@ -58,6 +60,7 @@ export default function Journal() {
             </table>
           </div>
         )}
+        <Pagination {...pagination} />
       </section>
     </div>
   )

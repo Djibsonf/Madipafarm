@@ -12,7 +12,6 @@ export const mediaUrl = (url) => {
 export const api = axios.create({
   baseURL: BASE_URL,
   withCredentials: true,
-  headers: { 'Content-Type': 'application/json' },
 })
 
 api.interceptors.response.use(

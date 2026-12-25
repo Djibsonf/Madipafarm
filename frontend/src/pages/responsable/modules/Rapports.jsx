@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api, get } from '../../../services/api'
 import { useToast } from '../../../components/Toast'
 import { RAPPORTS_EXPLOITATION } from '../../../components/dash/libelles'
+import Pagination, { usePagination } from '../../../components/dash/Pagination'
 
 const fmtValeur = (v) => {
   if (v === null || v === undefined || v === '') return ''
@@ -38,6 +39,7 @@ export default function Rapports() {
   }, [type, params, montrer])
 
   useEffect(() => { charger() }, [charger])
+  const { elements, ...pagination } = usePagination(data?.lignes || [])
 
   const exporter = async (format) => {
     setExportEnCours(format)
@@ -81,7 +83,7 @@ export default function Rapports() {
             </button>
           </div>
         </div>
-        <div className="dash-filtres-ligne">
+        <div className="dash-toolbar dash-filtres-ligne">
           <div className="dash-field">
             <label className="dash-label" htmlFor="rapport-type">Type de rapport</label>
             <select id="rapport-type" className="dash-control dash-select" value={type} onChange={(e) => setType(e.target.value)}>
@@ -113,7 +115,7 @@ export default function Rapports() {
                     <tr>{data.colonnes?.map((c) => <th key={c}>{c}</th>)}</tr>
                   </thead>
                   <tbody>
-                    {data.lignes.map((ligne, i) => (
+                    {elements.map((ligne, i) => (
                       <tr key={i}>
                         {ligne.map((v, j) => <td key={j}>{fmtValeur(v) || '—'}</td>)}
                       </tr>
@@ -122,6 +124,7 @@ export default function Rapports() {
                 </table>
               </div>
             ) : <p className="dash-empty">Aucune donnée sur la période choisie.</p>}
+            <Pagination {...pagination} />
           </>
         )}
       </section>

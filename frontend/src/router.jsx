@@ -34,6 +34,9 @@ import RAlertes from './pages/responsable/modules/Alertes'
 import RHistorique from './pages/responsable/modules/Historique'
 import ClientLayout from './pages/client/ClientLayout'
 import ClientDashboard from './pages/client/ClientDashboard'
+import ClientCommandes from './pages/client/ClientCommandes'
+import ClientFormations from './pages/client/ClientFormations'
+import ClientNotifications from './pages/client/ClientNotifications'
 import Placeholder from './pages/dashboard/Placeholder'
 import Profil from './pages/dashboard/Profil'
 import Commandes from './pages/admin/modules/Commandes'
@@ -125,9 +128,10 @@ export default createBrowserRouter([
     Component: ClientLayout,
     children: [
       { index: true, Component: ClientDashboard },
-      { path: 'commandes', ...section('Mes commandes', 'Suivez l’état de vos commandes.') },
-      { path: 'reservations', ...section('Mes réservations', 'Consultez vos réservations de formations.') },
-      { path: 'notifications', ...section('Notifications', 'Consultez vos notifications.') },
+      { path: 'commandes', Component: ClientCommandes },
+      { path: 'formations', Component: ClientFormations },
+      { path: 'reservations', Component: ClientFormations },
+      { path: 'notifications', Component: ClientNotifications },
       { path: 'profil', Component: Profil },
       { path: 'changer-mot-de-passe', Component: ChangerMotDePasse },
     ],

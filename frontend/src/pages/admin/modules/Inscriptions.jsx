@@ -5,6 +5,7 @@ import DashModal, { Confirmation } from '../../../components/dash/DashModal'
 import { Champ, Zone, Select } from '../../../components/dash/DashForm'
 import { useFormulaire } from '../../../components/dash/useFormulaire'
 import { STATUT_INSCRIPTION, libelle, tonStatut, fmtDateHeure, valeurOuTiret } from '../../../components/dash/libelles'
+import Pagination, { usePagination } from '../../../components/dash/Pagination'
 
 const VIDE = { formationId: '', nom: '', telephone: '', email: '', localite: '', informations: '' }
 
@@ -103,6 +104,7 @@ export default function Inscriptions() {
   }
 
   const filtres = liste.filter((i) => !filtre || i.statut === filtre)
+  const { elements, ...pagination } = usePagination(filtres)
 
   return (
     <div className="dash-page">
@@ -124,7 +126,7 @@ export default function Inscriptions() {
             <table className="dash-table">
               <thead><tr><th>Référence</th><th>Participant</th><th>Formation</th><th>Téléphone</th><th>Date</th><th>Statut</th><th className="text-end">Actions</th></tr></thead>
               <tbody>
-                {filtres.map((i) => (
+                {elements.map((i) => (
                   <tr key={i.id}>
                     <td className="fw">{i.reference}</td>
                     <td>{i.nom}<div className="muted">{valeurOuTiret(i.email)}</div></td>
@@ -154,6 +156,7 @@ export default function Inscriptions() {
             </table>
           </div>
         )}
+        <Pagination {...pagination} />
       </section>
 
       {modal === 'form' && (

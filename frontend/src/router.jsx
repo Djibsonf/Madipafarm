@@ -54,6 +54,8 @@ import Utilisateurs from './pages/admin/modules/Utilisateurs'
 import Notifications from './pages/admin/modules/Notifications'
 import Parametres from './pages/admin/modules/Parametres'
 import Journal from './pages/admin/modules/Journal'
+import NotFound from './pages/NotFound'
+import Suivi from './pages/Suivi'
 
 const section = (titre, description) => ({ element: <Placeholder title={titre} description={description} /> })
 
@@ -136,4 +138,7 @@ export default createBrowserRouter([
       { path: 'changer-mot-de-passe', Component: ChangerMotDePasse },
     ],
   },
+  { path: 'suivi/:type/:reference', Component: Suivi },
+  { path: 'suivi', Component: Suivi },
+  { path: '*', Component: NotFound },
 ])

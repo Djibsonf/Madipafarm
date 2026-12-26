@@ -87,7 +87,7 @@ public class DashboardService {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", c.getId());
         m.put("reference", c.getReference());
-        m.put("nomClient", c.getNomClient());
+        m.put("nomClient", c.getNomComplet());
         m.put("telephoneClient", c.getTelephoneClient());
         m.put("localite", c.getLocalite());
         m.put("statut", c.getStatut());
@@ -101,7 +101,7 @@ public class DashboardService {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", i.getId());
         m.put("reference", i.getReference());
-        m.put("nom", i.getNom());
+        m.put("nom", i.getNomComplet());
         m.put("telephone", i.getTelephone());
         m.put("formation", i.getFormation().getTitre());
         m.put("statut", i.getStatut());

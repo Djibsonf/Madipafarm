@@ -20,4 +20,13 @@ public final class ReferenceGenerator {
         }
         throw new IllegalStateException("Impossible de générer une référence unique.");
     }
+
+    /** Jeton opaque pour le lien de suivi sans connexion (non devinable à partir de la référence). */
+    public static String jeton() {
+        byte[] octets = new byte[24];
+        RANDOM.nextBytes(octets);
+        StringBuilder sb = new StringBuilder(octets.length * 2);
+        for (byte b : octets) sb.append(String.format("%02x", b));
+        return sb.toString();
+    }
 }

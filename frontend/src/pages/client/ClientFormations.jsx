@@ -8,7 +8,7 @@ import { STATUT_INSCRIPTION, libelle, tonStatut, fmtDate, fmtDateHeure } from '.
 import { formatDate } from '../../data'
 import { chiffres } from '../../utils/input'
 import ImageAgrandie from '../../components/Agrandir'
-import { FaArrowLeft } from 'react-icons/fa6'
+import { FaArrowLeft, FaCircleCheck } from 'react-icons/fa6'
 
 const enListe = (v) => (Array.isArray(v) ? v : String(v || '').split(/\r?\n|;/).map((s) => s.trim()).filter(Boolean))
 
@@ -27,7 +27,8 @@ export default function ClientFormations() {
   const [modal, setModal] = useState(false)
   const [formationChoisie, setFormationChoisie] = useState(null)
   const [envoi, setEnvoi] = useState(false)
-  const [form, setForm] = useState({ nom: '', telephone: '', email: '', localite: '', informations: '' })
+  const [confirmation, setConfirmation] = useState(null)
+  const [form, setForm] = useState({ nom: '', prenom: '', telephone: '', email: '', localite: '', informations: '' })
 
   const charger = useCallback(async () => {
     setChargement(true)
@@ -51,7 +52,8 @@ export default function ClientFormations() {
     if (!user) return
     setForm((courant) => ({
       ...courant,
-      nom: courant.nom || [user.prenom, user.nom].filter(Boolean).join(' ').trim(),
+      nom: courant.nom || user.nom || '',
+      prenom: courant.prenom || user.prenom || '',
       telephone: courant.telephone || user.telephone || '',
       email: courant.email || user.email || '',
     }))
@@ -81,7 +83,8 @@ export default function ClientFormations() {
     setEnvoi(true)
     try {
       const rep = await post('/inscriptions', { ...form, formationId: formationChoisie.id })
-      const ref = rep?.reference || rep?.numero || ''
+      const ref = rep?.reference || ''
+      setConfirmation({ reference: ref, lienSuivi: rep?.lienSuivi })
       montrer(ref ? `Inscription enregistrée. Référence : ${ref}` : 'Inscription enregistrée.')
       setForm((courant) => ({ ...courant, localite: '', informations: '' }))
       setModal(false)
@@ -98,6 +101,13 @@ export default function ClientFormations() {
 
   return (
     <div className="dash-page">
+      {confirmation && (
+        <div className="compte-confirmation">
+          <FaCircleCheck />
+          <span>Inscription enregistrée. Votre référence est <b>{confirmation.reference}</b>.</span>
+          {confirmation.lienSuivi && <Link className="dash-link" to={confirmation.lienSuivi}>Suivre mon inscription</Link>}
+        </div>
+      )}
       <section className="dash-panel">
         <div className="dash-panel-header">
           <h2 className="dash-panel-title">Historique de mes formations</h2>
@@ -162,8 +172,12 @@ export default function ClientFormations() {
               </div>
               <div className="dash-form compte-form">
                 <div className="dash-field">
-                  <label className="dash-label" htmlFor="formation-nom">Nom et prénom *</label>
+                  <label className="dash-label" htmlFor="formation-nom">Nom *</label>
                   <input id="formation-nom" name="nom" className="dash-control" value={form.nom} onChange={maj} required maxLength={150} />
+                </div>
+                <div className="dash-field">
+                  <label className="dash-label" htmlFor="formation-prenom">Prénom *</label>
+                  <input id="formation-prenom" name="prenom" className="dash-control" value={form.prenom} onChange={maj} required maxLength={150} />
                 </div>
                 <div className="dash-field">
                   <label className="dash-label" htmlFor="formation-tel">Téléphone *</label>

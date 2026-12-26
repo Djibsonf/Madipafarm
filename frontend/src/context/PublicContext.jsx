@@ -70,6 +70,8 @@ export function PublicProvider({ children }) {
     programme: enListe(f.programme),
     image: f.imageCouverture || '',
     duree: f.duree || '',
+    nombreJours: f.nombreJours ?? null,
+    modeFormation: f.modeFormation || 'PRESENTIEL',
     dateDebut: f.dateDebut,
     dateFin: f.dateFin,
     lieu: f.lieu || '',

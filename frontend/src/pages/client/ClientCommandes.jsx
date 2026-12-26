@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
 import { get, post, mediaUrl } from '../../services/api'
 import { useCart } from '../../context/CartContext'
 import { useToast } from '../../components/Toast'
@@ -23,8 +23,8 @@ export default function ClientCommandes() {
   const [modal, setModal] = useState(false)
   const [etape, setEtape] = useState('produits')
   const [envoi, setEnvoi] = useState(false)
-  const [reference, setReference] = useState('')
-  const [form, setForm] = useState({ nom: '', telephone: '', email: '', localite: '', commentaire: '' })
+  const [reference, setReference] = useState(null)
+  const [form, setForm] = useState({ nom: '', prenom: '', telephone: '', email: '', localite: '', commentaire: '' })
 
   const charger = useCallback(async () => {
     setChargement(true)
@@ -48,7 +48,8 @@ export default function ClientCommandes() {
     if (!user) return
     setForm((courant) => ({
       ...courant,
-      nom: courant.nom || [user.prenom, user.nom].filter(Boolean).join(' ').trim(),
+      nom: courant.nom || user.nom || '',
+      prenom: courant.prenom || user.prenom || '',
       telephone: courant.telephone || user.telephone || '',
       email: courant.email || user.email || '',
     }))
@@ -87,7 +88,7 @@ export default function ClientCommandes() {
         ...form,
         lignes: items.map((i) => ({ produitId: i.id, quantite: i.quantite })),
       })
-      setReference(rep?.reference || '')
+      setReference({ reference: rep?.reference || '', lienSuivi: rep?.lienSuivi })
       montrer('Commande enregistrée.')
       vider()
       setForm((courant) => ({ ...courant, localite: '', commentaire: '' }))
@@ -105,7 +106,8 @@ export default function ClientCommandes() {
       {reference && (
         <div className="compte-confirmation">
           <FaCircleCheck />
-          <span>Commande enregistrée. Votre numéro de commande est <b>{reference}</b>.</span>
+          <span>Commande enregistrée. Votre référence est <b>{reference.reference}</b>.</span>
+          {reference.lienSuivi && <Link className="dash-link" to={reference.lienSuivi}>Suivre ma commande</Link>}
         </div>
       )}
 
@@ -255,8 +257,12 @@ export default function ClientCommandes() {
                   <h4 className="dash-bloc-titre">Vos coordonnées</h4>
                   <div className="dash-form compte-form">
                     <div className="dash-field">
-                      <label className="dash-label" htmlFor="compte-nom">Nom et prénom *</label>
+                      <label className="dash-label" htmlFor="compte-nom">Nom *</label>
                       <input id="compte-nom" name="nom" className="dash-control" value={form.nom} onChange={maj} required maxLength={150} />
+                    </div>
+                    <div className="dash-field">
+                      <label className="dash-label" htmlFor="compte-prenom">Prénom *</label>
+                      <input id="compte-prenom" name="prenom" className="dash-control" value={form.prenom} onChange={maj} required maxLength={150} />
                     </div>
                     <div className="dash-field">
                       <label className="dash-label" htmlFor="compte-tel">Téléphone *</label>

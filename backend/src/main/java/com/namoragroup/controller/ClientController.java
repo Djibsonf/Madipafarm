@@ -27,8 +27,8 @@ public class ClientController {
         List<Client> liste = clients.findAll();
         if (recherche != null && !recherche.isBlank()) {
             String q = recherche.toLowerCase();
-            liste = liste.stream().filter(c -> c.getNom().toLowerCase().contains(q)
-                    || c.getTelephone().contains(q)).toList();
+            liste = liste.stream().filter(c -> c.getNomComplet().toLowerCase().contains(q)
+                    || c.getTelephone().contains(q) || c.getEmail() != null && c.getEmail().toLowerCase().contains(q)).toList();
         }
         return liste;
     }

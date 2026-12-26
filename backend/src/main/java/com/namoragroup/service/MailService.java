@@ -1,6 +1,9 @@
 package com.namoragroup.service;
 
 import com.namoragroup.model.Parametres;
+import com.namoragroup.model.enums.StatutCommande;
+import com.namoragroup.model.enums.StatutInscription;
+import com.namoragroup.util.LienSuivi;
 import com.namoragroup.util.MailTemplate;
 import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
@@ -104,24 +107,73 @@ public class MailService {
     }
 
     @Async("mailExecutor")
-    public void confirmationCommande(String to, String nom, String reference, String total) {
-        envoyer(to, "Confirmation de votre commande " + reference,
+    public void confirmationCommande(String to, String nom, String reference, String total, String jeton) {
+        envoyer(to, "Votre commande " + reference + " a été enregistrée",
                 MailTemplate.construire("Commande enregistrée", salutation(nom),
                         "Nous avons bien reçu votre commande <b>" + e(reference) + "</b> (total estimé : <b>"
-                                + e(total) + " FCFA</b>). L’équipe Madipafarm vous contactera par téléphone "
-                                + "ou WhatsApp pour confirmer les produits et les modalités.",
-                        null, "Voir mes produits", frontUrl + "/nos-produits",
+                                + e(total) + " FCFA</b>). Elle est en attente d’examen : l’équipe Madipafarm "
+                                + "vous contactera par téléphone ou WhatsApp pour confirmer les produits et "
+                                + "les modalités de paiement.",
+                        null, "Suivre ma commande", lien(frontUrl + LienSuivi.commande(reference, jeton)),
                         "Aucun paiement en ligne n’est demandé à ce stade.", parametres.get()));
     }
 
     @Async("mailExecutor")
-    public void confirmationInscription(String to, String nom, String reference, String formation) {
-        envoyer(to, "Confirmation de votre inscription " + reference,
+    public void confirmationInscription(String to, String nom, String reference, String formation, String jeton) {
+        envoyer(to, "Votre inscription " + reference + " a été enregistrée",
                 MailTemplate.construire("Inscription enregistrée", salutation(nom),
                         "Votre inscription à la formation <b>" + e(formation) + "</b> a été enregistrée sous "
-                                + "la référence <b>" + e(reference) + "</b>. Elle sera confirmée par l’équipe.",
-                        null, "Voir les formations", frontUrl + "/formations",
-                        "Merci de nous contacter pour toute question sur les modalités.", parametres.get()));
+                                + "la référence <b>" + e(reference) + "</b>. Elle sera examinée puis confirmée "
+                                + "ou refusée par l’équipe Madipafarm.",
+                        null, "Suivre mon inscription", lien(frontUrl + LienSuivi.inscription(reference, jeton)),
+                        "Aucun paiement en ligne n’est demandé à ce stade.", parametres.get()));
+    }
+
+    /** Informe le client de l'évolution de sa commande (confirmation, annulation, livraison). */
+    @Async("mailExecutor")
+    public void evolutionCommande(String to, String nom, String reference, StatutCommande statut, String jeton) {
+        String titre = switch (statut) {
+            case CONFIRMEE -> "Commande confirmée " + reference;
+            case ANNULEE -> "Commande annulée " + reference;
+            case LIVREE_RETIREE -> "Commande livrée ou retirée " + reference;
+            default -> "Évolution de votre commande " + reference;
+        };
+        String texte = switch (statut) {
+            case CONFIRMEE -> "Votre commande <b>" + e(reference) + "</b> est confirmée. Notre équipe vous "
+                    + "contactera pour vous communiquer les modalités de paiement et de livraison ou de retrait.";
+            case ANNULEE -> "Votre commande <b>" + e(reference) + "</b> a été annulée. "
+                    + "Contactez Madipafarm si vous souhaitez des précisions.";
+            case LIVREE_RETIREE -> "Votre commande <b>" + e(reference) + "</b> a été livrée ou retirée. "
+                    + "Merci de votre confiance en Madipafarm !";
+            default -> "Le statut de votre commande <b>" + e(reference) + "</b> a été mis à jour.";
+        };
+        envoyer(to, titre + " — Madipafarm",
+                MailTemplate.construire("Évolution de votre commande", salutation(nom), texte,
+                        null, "Suivre ma commande", lien(frontUrl + LienSuivi.commande(reference, jeton)),
+                        "Aucun paiement en ligne : les modalités sont communiquées directement par Madipafarm.",
+                        parametres.get()));
+    }
+
+    /** Informe le participant de la confirmation ou du refus de son inscription. */
+    @Async("mailExecutor")
+    public void decisionInscription(String to, String nom, String reference, String formation,
+                                    StatutInscription statut, String jeton) {
+        boolean confirmee = statut == StatutInscription.CONFIRMEE;
+        boolean refusee = statut == StatutInscription.REFUSEE || statut == StatutInscription.ANNULEE;
+        String titre = confirmee ? "Inscription confirmée " + reference
+                : refusee ? "Inscription non retenue " + reference : "Évolution de votre inscription " + reference;
+        String texte = confirmee
+                ? "Votre inscription <b>" + e(reference) + "</b> à la formation <b>" + e(formation)
+                        + "</b> est confirmée. Madipafarm vous contactera pour les modalités pratiques et de paiement."
+                : refusee
+                        ? "Votre inscription <b>" + e(reference) + "</b> à la formation <b>" + e(formation)
+                                + "</b> n’a pas pu être retenue. Nous vous remercions de votre intérêt et "
+                                + "vous invitons à consulter nos prochaines formations."
+                        : "Le statut de votre inscription <b>" + e(reference) + "</b> a été mis à jour.";
+        envoyer(to, titre + " — Madipafarm",
+                MailTemplate.construire("Décision sur votre inscription", salutation(nom), texte,
+                        null, "Suivre mon inscription", lien(frontUrl + LienSuivi.inscription(reference, jeton)),
+                        "Aucun paiement en ligne n’est requis à ce stade.", parametres.get()));
     }
 
     @Async("mailExecutor")
@@ -150,6 +202,10 @@ public class MailService {
         } catch (Exception ex) {
             log.warn("Envoi d'e-mail impossible vers {} : {}", to, ex.getMessage());
         }
+    }
+
+    private static String lien(String url) {
+        return e(url).replace("\"", "&quot;");
     }
 
     private static String salutation(String nom) {

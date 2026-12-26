@@ -16,9 +16,14 @@ header{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:auto 
 nav{display:flex;align-items:center;justify-content:center;gap:0;font-weight:700;font-size:.8rem;min-width:0;flex-wrap:nowrap}
 nav a{display:flex;align-items:center;gap:.28rem;padding:.4rem .42rem;border-radius:8px;white-space:nowrap}
 nav>a.active,.drop>a.active{background:var(--color-vert-fonce);color:#fff}
-.drop{position:relative}.drop>div{display:none;position:absolute;top:100%;left:0;min-width:220px;background:#fff;box-shadow:0 8px 24px #0002;border-top:3px solid var(--color-jaune-dore)}
+.drop{position:relative}.drop>div{display:none;position:absolute;top:100%;left:0;min-width:240px;padding:.35rem;background:#fff;border:1px solid #e4ece0;border-radius:0 0 12px 12px;box-shadow:0 12px 28px #14532d26;border-top:3px solid var(--color-jaune-dore)}
 .drop:hover>div,.drop:focus-within>div{display:block}
-.drop>div a>svg,.drop>div a>.icones-ovins{width:1.15rem;min-width:1.15rem;height:1.15rem;color:var(--color-vert-agricole)}
+.drop>div a{gap:.65rem;padding:.6rem .8rem;border-radius:8px;font-size:.84rem;color:var(--color-vert-fonce);transition:background .18s,color .18s}
+.drop>div a:hover{background:#eef5e6;color:var(--color-vert-agricole)}
+.drop>div a>.drop-icone{display:inline-flex;align-items:center;justify-content:center;width:1.25rem;min-width:1.25rem;height:1.25rem;color:var(--color-vert-agricole)}
+.drop>div a>.drop-icone>svg{width:1.2rem;height:1.2rem}
+.drop>div a>.drop-icone>.icones-ovins svg{width:.85rem;height:1.05rem}
+.drop>div a>.drop-icone>.icones-ovins svg+svg{margin-left:-.18rem}
 .icones-ovins{display:inline-flex;align-items:center;gap:0}.icones-ovins svg{width:.8rem;height:1rem}.icones-ovins svg+svg{margin-left:-.18rem}
 .nav-auth{display:flex;align-items:center;gap:.35rem;flex-shrink:0;justify-self:end}
 .nav-auth a{border-radius:999px;padding:.4rem .7rem;font-weight:700;font-size:.8rem}
@@ -78,7 +83,7 @@ header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1rem;
 nav{display:none;width:100%;flex-direction:column;align-items:stretch;gap:.15rem;padding:.6rem 0 .2rem;border-top:1px solid #14532d18}
 nav.open{display:flex}
 nav a{padding:.7rem .8rem;border-radius:10px;font-size:.92rem}
-.drop>div{position:static;box-shadow:none;border-top:0;border-left:3px solid #eef5e6;margin:.1rem 0 .4rem .8rem;min-width:0}
+.drop>div{position:static;box-shadow:none;border:0;border-left:3px solid var(--color-jaune-dore);border-radius:0;margin:.1rem 0 .4rem .8rem;min-width:0;padding:.1rem 0}
 .drop>div a{padding:.55rem .8rem;font-size:.92rem}
 nav:not(.open)+.nav-auth{display:none}
 nav.open+div.nav-auth{display:flex}
@@ -196,12 +201,24 @@ footer{position:relative;overflow:hidden}
 .panier-rappel{background:#eef5e6;border-radius:14px;padding:1rem 1.4rem;margin:2rem 0;justify-content:space-between}
 .commande-page,.reservation-page,.contact-page{padding:3.5rem 0 6rem;gap:1.8rem;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}
 .contact-page form{background:#fff;padding:1.8rem;border-radius:16px;box-shadow:0 8px 24px #14532d12}
-.reservation-card-corps{padding:1.25rem 1.5rem 1.5rem;display:grid;gap:.85rem}
-.reservation-card-corps h3{color:var(--color-vert-fonce);margin:0}
-.reservation-photo{width:100%;max-height:260px;object-fit:cover;border-radius:12px;cursor:zoom-in}
-.reservation-infos{display:grid;gap:.35rem;font-size:.9rem;color:#53645a}
-.reservation-infos span{display:flex;gap:.45rem;align-items:center}.reservation-infos svg{color:var(--color-vert-agricole)}
+.reservation-fiche,.reservation-form{display:grid;align-content:start}
+.reservation-card-corps{padding:1.3rem 1.5rem 1.6rem;display:grid;gap:.85rem}
+.reservation-titre{color:var(--color-vert-fonce);margin:0;font-size:1.5rem}
+.reservation-description{color:#53645a;font-size:.94rem}
+.reservation-photo{width:100%;aspect-ratio:16/9;max-height:280px;object-fit:cover;border-radius:12px;cursor:zoom-in;margin:0}
+.reservation-badges{display:flex;flex-wrap:wrap;gap:.5rem}
+.reservation-badge{display:inline-flex;align-items:center;gap:.4rem;background:#eef5e6;color:var(--color-vert-fonce);border-radius:99px;padding:.28rem .8rem;font-size:.8rem;font-weight:700}
+.reservation-badge.jaune{background:#fdf6dc}
+.reservation-badge svg{color:var(--color-vert-agricole)}
+.reservation-infos{display:grid;gap:.5rem;padding:1rem 1.15rem;background:#f8fbf6;border:1px solid #e4ece0;border-radius:12px;font-size:.9rem;color:#405347}
+.reservation-infos span{display:flex;gap:.55rem;align-items:center}.reservation-infos svg{color:var(--color-vert-agricole);flex-shrink:0}
+.reservation-objectifs h4{margin:0;color:var(--color-vert-fonce);font-family:'Zilla Slab',serif;font-size:1.05rem}
+.reservation-objectifs ul{list-style:none;display:grid;gap:.4rem;margin:.55rem 0 0;padding:0;font-size:.9rem;color:#53645a}
+.reservation-objectifs li{display:flex;gap:.5rem;align-items:flex-start}.reservation-objectifs svg{color:var(--color-vert-agricole);flex-shrink:0;margin-top:.2rem}
+.reservation-conditions{font-size:.88rem;color:#53645a}
 .reservation-alerte{margin:0 1.5rem;background:#fff1ef;border-left:4px solid #b23a2b;border-radius:8px;padding:.7rem .9rem;color:#b23a2b;font-size:.9rem}
+.reservation-retour{display:inline-flex;align-items:center;gap:.45rem;margin:0 1.5rem 1.5rem;color:var(--color-vert-agricole);font-weight:700;font-size:.86rem}
+.reservation-retour:hover{text-decoration:underline}
 .reservation-page .commande-card{padding:0;display:grid;gap:1rem}
 .panier-card,.commande-card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px #14532d1c;border:1px solid #14532d14}
 .panier-card-head,.commande-card-head{background:linear-gradient(120deg,var(--color-vert-fonce),#1e6b3f);color:#fff;padding:1.2rem 1.5rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem}
@@ -243,7 +260,7 @@ footer{position:relative;overflow:hidden}
 .ref-badge{display:inline-block;background:#fff;border:2px dashed var(--color-vert-fonce);border-radius:8px;padding:.15rem .6rem;color:var(--color-vert-fonce)}
 .succes{color:var(--color-vert-agricole);font-weight:700}.infos-formation{display:grid;gap:.3rem;font-size:.88rem;color:#53645a;margin:.5rem 0}
 .infos-formation span{display:flex;gap:.4rem;align-items:center}.formation-card details summary{cursor:pointer;font-weight:700;color:var(--color-vert-fonce);margin:.4rem 0}
-.formation-card details ul{padding-left:1.2rem;font-size:.88rem;color:#53645a}.reservation-photo{width:100%;border-radius:12px;aspect-ratio:16/9;object-fit:cover;margin:1rem 0}
+.formation-card details ul{padding-left:1.2rem;font-size:.88rem;color:#53645a}
 .coordonnees p{display:flex;align-items:center;gap:.6rem;margin:.7rem 0}.coordonnees a{color:var(--color-vert-agricole);font-weight:700}
 .coordonnees h3{margin-top:1.4rem;color:var(--color-vert-fonce)}
 .galerie-page .legende{display:block;padding:.5rem .2rem;font-size:.85rem;color:#53645a}.galerie-page img{border-radius:10px;aspect-ratio:4/3;object-fit:cover;width:100%}
@@ -252,3 +269,41 @@ footer{position:relative;overflow:hidden}
 @media(max-width:540px){.actualites-grid{grid-template-columns:1fr}.panier-rappel{flex-direction:column;align-items:flex-start}.search input{min-width:0;width:100%}
 .panier-ligne{grid-template-columns:60px minmax(0,1fr) auto}.panier-photo{width:60px;height:56px}.panier-suppr{grid-column:2/-1;justify-self:end}.panier-card-head,.commande-card-head{padding:1rem 1.1rem}.commande-card label,.commande-submit,.commande-reassurance{margin-inline:1.1rem}.commande-card label{padding:0}}
 @media(max-width:1100px){.commande-page,.reservation-page,.contact-page{grid-template-columns:1fr}}
+
+/* Page 404 */
+.notfound-page{background:linear-gradient(180deg,#eef5e6 0%,#fdfaf0 55%,#fff 100%);padding:4rem 0 6rem;text-align:center}
+.notfound-inner{max-width:780px;display:flex;flex-direction:column;align-items:center;gap:1rem}
+.notfound-badge{display:inline-flex;align-items:center;gap:.5rem;background:#fff;border:1px solid #d9e7d2;border-radius:99px;padding:.35rem .95rem;color:var(--color-vert-agricole);font-weight:700;font-size:.82rem}
+.notfound-code{font:700 clamp(6rem,18vw,11rem)/.9 'Zilla Slab',serif;color:var(--color-vert-fonce);letter-spacing:.04em;position:relative;text-shadow:0 8px 0 rgba(245,197,24,.35)}
+.notfound-code::after{content:'';display:block;width:96px;height:5px;border-radius:99px;background:var(--color-jaune-dore);margin:.6rem auto 0}
+.notfound-page h1{color:var(--color-vert-fonce);margin-top:.4rem}
+.notfound-texte{color:#53645a;max-width:54ch;font-size:1.02rem}
+.notfound-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;margin:.6rem 0 1.4rem}
+.notfound-liens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem;width:100%;text-align:left}
+.notfound-lien{display:flex;align-items:center;gap:.9rem;background:#fff;border:1px solid #e4ece0;border-radius:14px;padding:1rem 1.1rem;box-shadow:0 6px 18px #14532d12;transition:translate .2s ease,box-shadow .2s ease,border-color .2s ease}
+.notfound-lien:hover{translate:0 -3px;border-color:var(--color-jaune-dore);box-shadow:0 12px 24px #14532d1c}
+.notfound-lien-icone{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;border-radius:12px;background:#eef5e6;color:var(--color-vert-agricole);font-size:1.2rem}
+.notfound-lien>span:nth-child(2){display:grid;gap:.15rem;min-width:0}
+.notfound-lien b{color:var(--color-vert-fonce);font-size:.98rem}
+.notfound-lien small{color:#6b7d71;font-size:.82rem}
+.notfound-lien-fleche{margin-left:auto;color:var(--color-vert-agricole);flex-shrink:0}
+@media(max-width:640px){.notfound-liens{grid-template-columns:1fr}}
+
+/* Suivi public sans compte */
+.suivi-form-card,.suivi-resultat{display:grid;align-content:start}
+.suivi-form{padding:0;display:grid;gap:1rem}
+.suivi-vide{margin:1.5rem;color:#53645a;font-size:.94rem}
+.suivi-corps{padding:1.4rem 1.5rem 1.6rem;display:grid;gap:.85rem}
+.suivi-entete{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem}
+.suivi-statut{display:inline-flex;align-items:center;gap:.4rem;border-radius:99px;background:#fdf6dc;color:#8a6500;padding:.3rem .85rem;font-size:.82rem;font-weight:700}
+.suivi-statut.confirmee{background:#e8f8ea;color:#147a2c}.suivi-statut.rejetee{background:#fff1ef;color:#b23a2b}
+.suivi-corps h3{color:var(--color-vert-fonce);font-size:1.35rem}
+.suivi-beneficiaire{font-size:.9rem;color:#53645a}
+.suivi-etapes{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem;margin:0;padding:0}
+.suivi-etapes li{flex:1 1 120px;text-align:center;border-radius:10px;background:#f3f6f2;color:#7a8a80;padding:.55rem .4rem;font-size:.8rem;font-weight:700;border:1px solid #e4ece0}
+.suivi-etapes li.fait{background:#e8f8ea;color:#147a2c;border-color:#b7dfb9}
+.suivi-lignes{display:grid;gap:.35rem;border:1px solid #e4ece0;border-radius:12px;padding:.9rem 1.1rem;font-size:.9rem}
+.suivi-lignes>div{display:flex;justify-content:space-between;gap:1rem}
+.suivi-total{border-top:1px dashed #d9e7d2;padding-top:.45rem;margin-top:.25rem;color:var(--color-vert-fonce)}
+.suivi-modalites{display:flex;gap:.5rem;align-items:flex-start;font-size:.84rem;color:#53645a}
+.suivi-modalites svg{flex-shrink:0;color:var(--color-vert-agricole);margin-top:.15rem}

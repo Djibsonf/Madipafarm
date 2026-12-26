@@ -74,7 +74,7 @@ export default function Layout({ title, children }) {
       <BrancheFeuilles className="footer-leaf footer-leaf-two" />
       <div className="wrap cols">
         <div><img src={logo} alt={nom} /><p>{parametres?.texteFooter || 'Agriculture, élevage et formation'}</p></div>
-        <div><h3>Navigation</h3>{[['/', 'Accueil'], ['/nos-activites', 'Nos activités'], ['/nos-produits', 'Nos produits'], ['/formations', 'Formations'], ['/apropos', 'À propos'], ['/contact', 'Contact'], ['/galerie', 'Galerie'], ['/actualites', 'Actualités']].map(([to, t]) => <Link key={to} to={to}>{t}</Link>)}</div>
+        <div><h3>Navigation</h3>{[['/', 'Accueil'], ['/nos-activites', 'Nos activités'], ['/nos-produits', 'Nos produits'], ['/formations', 'Formations'], ['/apropos', 'À propos'], ['/contact', 'Contact'], ['/galerie', 'Galerie'], ['/actualites', 'Actualités'], ['/suivi', 'Suivre ma demande']].map(([to, t]) => <Link key={to} to={to}>{t}</Link>)}</div>
         <div><h3>Contact</h3><a href={telHref}><FaPhone /> {telephone}</a><a href={`mailto:${email}`}><FaEnvelope /> {email}</a><p><FaLocationDot /> {adresse}</p></div>
         <div><h3>Suivez-nous</h3><div className="social">
           {facebook && <a aria-label="Facebook" href={facebook} target="_blank" rel="noreferrer"><FaFacebookF /></a>}

@@ -61,7 +61,7 @@ public class AuthService {
                 req.password(), RoleName.CLIENT);
         u.setActif(false);
         envoyerCodeVerification(u);
-        clients.obtenirOuCreer(req.nom(), req.telephone(), u.getEmail(), null, OrigineClient.COMPTE);
+        clients.obtenirOuCreer(req.nom(), "", req.telephone(), u.getEmail(), null, OrigineClient.COMPTE);
         audit.record("INSCRIPTION", "Utilisateur", u.getId(), u.getEmail() + " (code envoyé)");
         Map<String, Object> data = new LinkedHashMap<>(utilisateurs.sansMotDePasse(u));
         data.put("message", "Un code de vérification à 6 chiffres a été envoyé à votre adresse e-mail.");
@@ -222,6 +222,14 @@ public class AuthService {
             } catch (Exception ignored) { /* session non authentifiée */ }
         }
         return Map.of("authentifie", false);
+    }
+
+    /** Restreint une donnée sensible (ex. lien de suivi) aux administrateurs et responsables connectés. */
+    public void exigerEquipe(HttpServletRequest request) {
+        Object role = moi(request).get("role");
+        if (!"ADMINISTRATEUR".equals(role) && !"RESPONSABLE".equals(role)) {
+            throw new BusinessException("Accès réservé à l'équipe Madipafarm.", HttpStatus.FORBIDDEN);
+        }
     }
 
     private void envoyerCodeVerification(Utilisateur u) {

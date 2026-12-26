@@ -9,6 +9,7 @@ import com.namoragroup.model.Formation;
 import com.namoragroup.model.Inscription;
 import com.namoragroup.model.enums.*;
 import com.namoragroup.repository.InscriptionRepository;
+import com.namoragroup.util.LienSuivi;
 import com.namoragroup.util.ReferenceGenerator;
 import com.namoragroup.util.WhatsappUtil;
 import org.springframework.http.HttpStatus;
@@ -57,6 +58,11 @@ public class InscriptionService {
                 .orElseThrow(() -> new ResourceNotFoundException("Inscription introuvable."));
     }
 
+    public Inscription findByReference(String ref) {
+        return repository.findByReference(ref)
+                .orElseThrow(() -> new ResourceNotFoundException("Inscription introuvable."));
+    }
+
     @Transactional
     public ConfirmationResponse creer(InscriptionRequest req, boolean manuelle) {
         Formation formation = formations.findById(req.formationId());
@@ -79,11 +85,12 @@ public class InscriptionService {
         }
 
         Client client = req.clientId() != null ? clients.findById(req.clientId())
-                : clients.obtenirOuCreer(req.nom(), tel, req.email(), req.localite(),
+                : clients.obtenirOuCreer(req.nom(), req.prenom(), tel, req.email(), req.localite(),
                         manuelle ? OrigineClient.MANUEL : OrigineClient.SITE_WEB);
 
         Inscription i = new Inscription();
         i.setReference(ReferenceGenerator.generate("INS", repository::existsByReference));
+        i.setJetonSuivi(ReferenceGenerator.jeton());
         i.setFormation(formation);
         i.setClient(client);
         appliquer(i, req, tel);
@@ -94,17 +101,17 @@ public class InscriptionService {
         String action = manuelle ? "AJOUT_MANUEL" : "CREATION";
         audit.record(action, "Inscription", saved.getId(), saved.getReference());
         notifications.notifier(manuelle ? TypeNotification.INSCRIPTION_MANUELLE : TypeNotification.NOUVELLE_INSCRIPTION,
-                "Inscription " + saved.getReference(), saved.getNom() + " · " + formation.getTitre(),
+                "Inscription " + saved.getReference(), saved.getNomComplet() + " · " + formation.getTitre(),
                 "Inscription", saved.getId());
         if (saved.getEmail() != null && !saved.getEmail().isBlank()) {
-            mail.confirmationInscription(saved.getEmail(), saved.getNom(), saved.getReference(), formation.getTitre());
+            mail.confirmationInscription(saved.getEmail(), saved.getNomComplet(), saved.getReference(),
+                    formation.getTitre(), saved.getJetonSuivi());
         }
 
-        String lien = WhatsappUtil.lien(saved.getTelephone(),
-                "Bonjour " + saved.getNom() + ", votre inscription " + saved.getReference()
-                        + " à la formation « " + formation.getTitre() + " » est enregistrée.");
+        String lien = WhatsappUtil.lien(saved.getTelephone(), WhatsappUtil.messageInscription(saved));
         return new ConfirmationResponse(saved.getId(), saved.getReference(), saved.getStatut().name(),
-                "Inscription enregistrée. Elle sera confirmée par l'équipe.", lien);
+                "Inscription enregistrée. Elle sera confirmée par l'équipe.", lien,
+                LienSuivi.inscription(saved.getReference(), saved.getJetonSuivi()));
     }
 
     @Transactional
@@ -128,6 +135,14 @@ public class InscriptionService {
         i.setStatut(statut);
         Inscription saved = repository.save(i);
         audit.record("CHANGEMENT_STATUT", "Inscription", id, precedent + " -> " + statut);
+        if (precedent != statut && (statut == StatutInscription.CONFIRMEE
+                || statut == StatutInscription.REFUSEE || statut == StatutInscription.ANNULEE
+                || statut == StatutInscription.TERMINEE)) {
+            if (saved.getEmail() != null && !saved.getEmail().isBlank()) {
+                mail.decisionInscription(saved.getEmail(), saved.getNomComplet(), saved.getReference(),
+                        saved.getFormation().getTitre(), statut, saved.getJetonSuivi());
+            }
+        }
         return saved;
     }
 
@@ -142,7 +157,8 @@ public class InscriptionService {
     }
 
     private void appliquer(Inscription i, InscriptionRequest req, String tel) {
-        i.setNom(req.nom());
+        i.setNom(req.nom() == null ? "" : req.nom().trim());
+        i.setPrenom(req.prenom() == null ? "" : req.prenom().trim());
         i.setTelephone(tel);
         i.setEmail(req.email());
         i.setLocalite(req.localite());

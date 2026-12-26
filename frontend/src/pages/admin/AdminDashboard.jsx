@@ -39,7 +39,7 @@ export const CarteStat = ({ label, valeur, indice, icone, ton = '' }) => (
       <div className="dash-stat-value">{valeur}</div>
       {indice && <div className="dash-stat-hint">{indice}</div>}
     </div>
-    <span className="dash-stat-icon"><i className={`bi ${icone}`} aria-hidden="true" /></span>
+    <span className="dash-stat-icon">{typeof icone === 'string' ? <i className={`bi ${icone}`} aria-hidden="true" /> : icone}</span>
   </div>
 )
 

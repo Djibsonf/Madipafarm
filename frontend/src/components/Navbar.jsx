@@ -22,8 +22,13 @@ export default function Navbar() {
   const { activites, produits, parametres } = usePublic()
   const Menu = ({ to, icon, titre, items }) => (
     <div className="drop">
-      <NavLink to={to}><i className={`bi ${icon}`}></i> {titre} <i className="bi bi-chevron-down"></i></NavLink>
-      <div>{items.map(([id, t, Icon]) => <Link key={id} to={`${to}#${id}`} onClick={() => setOpen(false)}>{Icon ? <Icon /> : <i className="bi bi-dot"></i>} {t}</Link>)}</div>
+      <NavLink to={to} onClick={() => setOpen(false)}><i className={`bi ${icon}`}></i> {titre} <i className="bi bi-chevron-down"></i></NavLink>
+      <div>{items.map(([id, t, Icon], i) => (
+        <Link key={`${to}-${id ?? i}`} to={`${to}#${id}`} onClick={() => setOpen(false)}>
+          {Icon ? <span className="drop-icone"><Icon /></span> : <i className="bi bi-dot drop-icone"></i>}
+          <span>{t}</span>
+        </Link>
+      ))}</div>
     </div>
   )
   return (
@@ -41,6 +46,7 @@ export default function Navbar() {
         <NavLink to="/contact" onClick={() => setOpen(false)}><i className="bi bi-envelope"></i> Contact</NavLink>
         <NavLink to="/galerie" onClick={() => setOpen(false)}><i className="bi bi-images"></i> Galerie</NavLink>
         <NavLink to="/actualites" onClick={() => setOpen(false)}><i className="bi bi-newspaper"></i> Actualités</NavLink>
+        <NavLink to="/suivi" onClick={() => setOpen(false)}><i className="bi bi-search"></i> Suivre ma demande</NavLink>
       </nav>
       <div className="nav-auth">
         <NavLink to="/commande" className="panier-link" onClick={() => setOpen(false)} aria-label="Panier">

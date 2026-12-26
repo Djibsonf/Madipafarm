@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { get } from '../../../services/api'
 import { useToast } from '../../../components/Toast'
 import DashModal from '../../../components/dash/DashModal'
+import LienWhatsapp from '../../../components/dash/LienWhatsapp'
+import { messageClient } from '../../../utils/whatsapp'
 import { ORIGINES_CLIENT, libelle, fmtDate, fmtDateHeure, fmtMontant, valeurOuTiret } from '../../../components/dash/libelles'
 import Pagination, { usePagination } from '../../../components/dash/Pagination'
 
@@ -87,6 +89,7 @@ export default function Clients() {
                     <td className="muted">{fmtDate(c.createdAt)}</td>
                     <td>
                       <div className="dash-actions">
+                        <LienWhatsapp telephone={c.telephone} message={messageClient(c)} libelle="" petit titre={`WhatsApp ${c.nom}`} />
                         <button type="button" className="dash-btn-icone" title="Voir les détails" aria-label={`Voir les détails de ${c.nom}`} onClick={() => ouvrirDetail(c)}>
                           <i className="bi bi-eye" aria-hidden="true" />
                         </button>
@@ -173,6 +176,7 @@ export default function Clients() {
                 </div>
               ) : <p className="dash-empty">Aucune commande enregistrée.</p>}
               <div className="dash-form-actions">
+                <LienWhatsapp telephone={detail.client?.telephone} message={messageClient(detail.client)} />
                 <button type="button" className="dash-btn" onClick={() => setDetail(null)}>Fermer</button>
               </div>
             </>

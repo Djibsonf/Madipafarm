@@ -4,7 +4,10 @@ import com.namoragroup.dto.request.CommandeRequest;
 import com.namoragroup.dto.response.ConfirmationResponse;
 import com.namoragroup.model.Commande;
 import com.namoragroup.model.enums.StatutCommande;
+import com.namoragroup.service.AuthService;
 import com.namoragroup.service.CommandeService;
+import com.namoragroup.util.LienSuivi;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.*;
@@ -12,15 +15,18 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/commandes")
 public class CommandeController {
 
     private final CommandeService service;
+    private final AuthService auth;
 
-    public CommandeController(CommandeService service) {
+    public CommandeController(CommandeService service, AuthService auth) {
         this.service = service;
+        this.auth = auth;
     }
 
     @PostMapping
@@ -53,6 +59,13 @@ public class CommandeController {
     @GetMapping("/{id}")
     public Commande un(@PathVariable Long id) {
         return service.findById(id);
+    }
+
+    @GetMapping("/{id}/lien-suivi")
+    public Map<String, String> lienSuivi(@PathVariable Long id, HttpServletRequest request) {
+        auth.exigerEquipe(request);
+        Commande c = service.findById(id);
+        return Map.of("lien", LienSuivi.commande(c.getReference(), c.getJetonSuivi()));
     }
 
     @PatchMapping("/{id}/statut")

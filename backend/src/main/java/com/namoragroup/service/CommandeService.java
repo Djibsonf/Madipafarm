@@ -11,6 +11,7 @@ import com.namoragroup.model.enums.OrigineClient;
 import com.namoragroup.model.enums.StatutCommande;
 import com.namoragroup.model.enums.TypeNotification;
 import com.namoragroup.repository.CommandeRepository;
+import com.namoragroup.util.LienSuivi;
 import com.namoragroup.util.ReferenceGenerator;
 import com.namoragroup.util.WhatsappUtil;
 import org.springframework.stereotype.Service;
@@ -70,7 +71,9 @@ public class CommandeService {
     public ConfirmationResponse creer(CommandeRequest req, boolean manuelle) {
         Commande c = new Commande();
         c.setReference(ReferenceGenerator.generate("MF", repository::existsByReference));
-        c.setNomClient(req.nom());
+        c.setJetonSuivi(ReferenceGenerator.jeton());
+        c.setNomClient(req.nom().trim());
+        c.setPrenomClient(req.prenom() == null ? "" : req.prenom().trim());
         c.setTelephoneClient(WhatsappUtil.normaliser(req.telephone()));
         c.setEmailClient(req.email());
         c.setLocalite(req.localite());
@@ -86,24 +89,24 @@ public class CommandeService {
         }
         c.setTotalEstime(total);
 
-        Client client = clients.obtenirOuCreer(req.nom(), c.getTelephoneClient(), req.email(),
-                req.localite(), manuelle ? OrigineClient.MANUEL : OrigineClient.SITE_WEB);
+        Client client = clients.obtenirOuCreer(c.getNomClient(), c.getPrenomClient(), c.getTelephoneClient(),
+                req.email(), req.localite(), manuelle ? OrigineClient.MANUEL : OrigineClient.SITE_WEB);
         c.setClient(client);
         Commande saved = repository.save(c);
 
         String action = manuelle ? "AJOUT_MANUEL" : "CREATION";
         audit.record(action, "Commande", saved.getId(), saved.getReference());
         notifications.notifier(TypeNotification.NOUVELLE_COMMANDE, "Nouvelle commande " + saved.getReference(),
-                saved.getNomClient() + " · " + saved.getTelephoneClient(), "Commande", saved.getId());
+                saved.getNomComplet() + " · " + saved.getTelephoneClient(), "Commande", saved.getId());
         if (saved.getEmailClient() != null && !saved.getEmailClient().isBlank()) {
-            mail.confirmationCommande(saved.getEmailClient(), saved.getNomClient(),
-                    saved.getReference(), saved.getTotalEstime().toPlainString());
+            mail.confirmationCommande(saved.getEmailClient(), saved.getNomComplet(),
+                    saved.getReference(), saved.getTotalEstime().toPlainString(), saved.getJetonSuivi());
         }
 
-        String lien = WhatsappUtil.lien(c.getTelephoneClient(),
-                "Bonjour " + c.getNomClient() + ", nous confirmons votre commande " + saved.getReference() + " chez Madipafarm.");
+        String lien = WhatsappUtil.lien(saved.getTelephoneClient(), WhatsappUtil.messageCommande(saved));
         return new ConfirmationResponse(saved.getId(), saved.getReference(), saved.getStatut().name(),
-                "Commande enregistrée. L'équipe vous contactera pour confirmer les modalités.", lien);
+                "Commande enregistrée. L'équipe vous contactera pour confirmer les modalités.", lien,
+                LienSuivi.commande(saved.getReference(), saved.getJetonSuivi()));
     }
 
     @Transactional
@@ -113,9 +116,16 @@ public class CommandeService {
         c.setStatut(statut);
         Commande saved = repository.save(c);
         audit.record("CHANGEMENT_STATUT", "Commande", id, precedent + " -> " + statut);
-        if (statut == StatutCommande.ANNULEE && precedent != StatutCommande.ANNULEE) {
-            notifications.notifier(TypeNotification.ANNULATION_COMMANDE,
-                    "Commande annulée " + saved.getReference(), saved.getNomClient(), "Commande", id);
+        if (precedent != statut && (statut == StatutCommande.CONFIRMEE
+                || statut == StatutCommande.ANNULEE || statut == StatutCommande.LIVREE_RETIREE)) {
+            notifications.notifier(statut == StatutCommande.ANNULEE
+                            ? TypeNotification.ANNULATION_COMMANDE : TypeNotification.NOUVELLE_COMMANDE,
+                    "Commande " + statut.name().toLowerCase() + " " + saved.getReference(),
+                    saved.getNomComplet(), "Commande", id);
+            if (saved.getEmailClient() != null && !saved.getEmailClient().isBlank()) {
+                mail.evolutionCommande(saved.getEmailClient(), saved.getNomComplet(),
+                        saved.getReference(), statut, saved.getJetonSuivi());
+            }
         }
         return saved;
     }

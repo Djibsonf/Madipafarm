@@ -42,7 +42,7 @@ public class ClientService {
 
     /** Réutilise la fiche existante pour éviter les doublons (règle 5.3). */
     @Transactional
-    public Client obtenirOuCreer(String nom, String telephone, String email,
+    public Client obtenirOuCreer(String nom, String prenom, String telephone, String email,
                                  String localite, OrigineClient origine) {
         String tel = WhatsappUtil.normaliser(telephone);
         if (tel.isEmpty()) throw new BusinessException("Le numéro de téléphone est obligatoire.");
@@ -51,10 +51,12 @@ public class ClientService {
             Client c = existant.get();
             if (email != null && !email.isBlank() && c.getEmail() == null) c.setEmail(email);
             if (localite != null && !localite.isBlank() && c.getLocalite() == null) c.setLocalite(localite);
+            if (prenom != null && !prenom.isBlank() && c.getPrenom() == null) c.setPrenom(prenom);
             return repository.save(c);
         }
         Client c = new Client();
         c.setNom(nom == null || nom.isBlank() ? "Client " + tel : nom);
+        c.setPrenom(prenom);
         c.setTelephone(tel);
         c.setEmail(email);
         c.setLocalite(localite);
@@ -113,6 +115,7 @@ public class ClientService {
 
     private void appliquer(Client c, ClientRequest req) {
         c.setNom(req.nom());
+        c.setPrenom(req.prenom());
         c.setEmail(req.email());
         c.setLocalite(req.localite());
         c.setAdresse(req.adresse());

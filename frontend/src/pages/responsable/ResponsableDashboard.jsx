@@ -4,6 +4,7 @@ import { get } from '../../services/api'
 import { useToast } from '../../components/Toast'
 import { CarteStat, Chargement } from '../admin/AdminDashboard'
 import { libelle, fmtDate, fmtDateHeure, tonNiveau, TYPES_PRODUCTION } from '../../components/dash/libelles'
+import { FaCow } from 'react-icons/fa6'
 
 export default function ResponsableDashboard() {
   const [data, setData] = useState(null)
@@ -27,7 +28,7 @@ export default function ResponsableDashboard() {
               label="Animaux"
               valeur={data.animauxTotal}
               indice={`${data.bovins || 0} bovins · ${data.ovins || 0} ovins · ${data.caprins || 0} caprins · ${data.volailles || 0} volailles`}
-              icone="bi-github"
+              icone={<FaCow />}
             />
             <CarteStat label="Naissances" valeur={data.naissances} indice={`${data.naissancesMois || 0} ce mois`} icone="bi-egg-fill" />
             <CarteStat label="Animaux malades" valeur={data.animauxMalades} indice={`${data.animauxSousTraitement || 0} sous traitement`} icone="bi-bandaid-fill" ton="tone-red" />

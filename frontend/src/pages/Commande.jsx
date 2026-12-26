@@ -10,14 +10,14 @@ import {
 import { WA } from '../data'
 import { chiffres, entierBorne, emailInput } from '../utils/input'
 
-const referenceLocale = () => 'MF-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(1000 + Math.random() * 9000)
 const montant = (v) => v ? `${v.toLocaleString('fr-FR')} FCFA` : 'Sur demande'
 
 export default function Commande() {
   const { items, majQuantite, retirer, vider, count, total } = useCart()
-  const [form, setForm] = useState({ nom: '', telephone: '', email: '', localite: '', commentaire: '' })
+  const [form, setForm] = useState({ nom: '', prenom: '', telephone: '', email: '', localite: '', commentaire: '' })
   const [envoi, setEnvoi] = useState(false)
   const [confirmation, setConfirmation] = useState(null)
+  const [erreur, setErreur] = useState('')
   const maj = (e) => {
     const { name, value } = e.target
     const propre = name === 'telephone' ? chiffres(value) : name === 'email' ? emailInput(value) : value
@@ -27,13 +27,13 @@ export default function Commande() {
   const valider = async (e) => {
     e.preventDefault()
     setEnvoi(true)
+    setErreur('')
     try {
       const rep = await post('/commandes', { ...form, lignes: items.map((i) => ({ produitId: i.id, quantite: i.quantite })) })
-      setConfirmation(rep.reference || referenceLocale())
+      setConfirmation({ reference: rep.reference, lienSuivi: rep.lienSuivi, whatsappLien: rep.whatsappLien })
       vider()
-    } catch {
-      setConfirmation(referenceLocale())
-      vider()
+    } catch (err) {
+      setErreur(err.message || 'Impossible d’enregistrer la commande. Veuillez réessayer.')
     } finally { setEnvoi(false) }
   }
 
@@ -42,13 +42,14 @@ export default function Commande() {
       <PageHead titre="Votre commande">Ajoutez plusieurs produits, puis validez votre demande. Aucun paiement en ligne n’est requis : l’équipe vous contacte pour confirmer les modalités.</PageHead>
       <section className="wrap split commande-page">
         {confirmation ? (
-          <div className="confirmation reveal from-left">
+          <div className="confirmation">
             <span className="confirmation-icone"><FaCircleCheck /></span>
             <h2>Commande enregistrée</h2>
-            <p>Votre numéro de commande est <span className="ref-badge">{confirmation}</span>.</p>
-            <p>L’équipe Madipafarm vous contactera par téléphone ou WhatsApp pour confirmer les produits, le prix, la livraison ou le retrait.</p>
+            <p>Votre référence unique est <span className="ref-badge">{confirmation.reference}</span>.</p>
+            <p>L’équipe Madipafarm examinera votre demande et vous contactera par téléphone ou WhatsApp pour confirmer les produits, les modalités de paiement et la livraison ou le retrait. Aucun paiement en ligne n’est requis.</p>
             <div className="confirmation-actions">
-              <a className="btn jaune" href={WA(`Bonjour Madipafarm, je souhaite suivre ma commande ${confirmation}.`)} target="_blank" rel="noreferrer"><FaWhatsapp /> Suivre sur WhatsApp</a>
+              {confirmation.lienSuivi && <Link className="btn jaune" to={confirmation.lienSuivi}>Suivre ma commande <FaArrowRight /></Link>}
+              <a className="btn contour" href={confirmation.whatsappLien || WA(`Bonjour Madipafarm, je souhaite suivre ma commande ${confirmation.reference}.`)} target="_blank" rel="noreferrer"><FaWhatsapp /> Échanger sur WhatsApp</a>
               <Link className="btn contour" to="/nos-produits">Continuer mes achats <FaArrowRight /></Link>
             </div>
           </div>
@@ -105,7 +106,9 @@ export default function Commande() {
                 <span><FaClipboardList /> Vos coordonnées</span>
                 <p>Pour confirmer votre commande et organiser la livraison ou le retrait.</p>
               </div>
-              <label>Nom et prénom<input name="nom" value={form.nom} onChange={maj} placeholder="Votre nom complet" required /></label>
+              {erreur && <p className="reservation-alerte" role="alert"><b>{erreur}</b></p>}
+              <label>Nom<input name="nom" value={form.nom} onChange={maj} placeholder="Votre nom de famille" required /></label>
+              <label>Prénom<input name="prenom" value={form.prenom} onChange={maj} placeholder="Votre prénom" required /></label>
               <label>Téléphone<input name="telephone" type="tel" inputMode="numeric" maxLength={15} pattern="[0-9]{9,15}" value={form.telephone} onChange={maj} placeholder="77 000 00 00" required /></label>
               <label>Adresse e-mail (facultatif)<input name="email" type="email" autoComplete="email" value={form.email} onChange={maj} placeholder="vous@exemple.com" /></label>
               <label>Localité ou adresse de livraison / retrait<input name="localite" value={form.localite} onChange={maj} placeholder="Thiès, quartier…" required /></label>

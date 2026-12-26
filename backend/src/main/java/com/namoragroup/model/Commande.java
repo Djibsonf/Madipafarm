@@ -1,5 +1,6 @@
 package com.namoragroup.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.namoragroup.model.enums.StatutCommande;
 import jakarta.persistence.*;
 
@@ -20,11 +21,16 @@ public class Commande extends AbstractEntity {
 
     @Column(nullable = false)
     private String nomClient;
+    private String prenomClient;
     @Column(nullable = false)
     private String telephoneClient;
     private String emailClient;
     private String localite;
     private String commentaire;
+
+    @JsonIgnore
+    @Column(unique = true)
+    private String jetonSuivi;
 
     @Column(columnDefinition = "TEXT")
     private String observationsInternes;
@@ -48,6 +54,13 @@ public class Commande extends AbstractEntity {
     public void setClient(Client client) { this.client = client; }
     public String getNomClient() { return nomClient; }
     public void setNomClient(String nomClient) { this.nomClient = nomClient; }
+    public String getPrenomClient() { return prenomClient; }
+    public void setPrenomClient(String prenomClient) { this.prenomClient = prenomClient; }
+    public String getNomComplet() { return java.util.stream.Stream.of(prenomClient, nomClient)
+            .filter(s -> s != null && !s.isBlank()).collect(java.util.stream.Collectors.joining(" ")); }
+    @JsonIgnore
+    public String getJetonSuivi() { return jetonSuivi; }
+    public void setJetonSuivi(String jetonSuivi) { this.jetonSuivi = jetonSuivi; }
     public String getTelephoneClient() { return telephoneClient; }
     public void setTelephoneClient(String telephoneClient) { this.telephoneClient = telephoneClient; }
     public String getEmailClient() { return emailClient; }

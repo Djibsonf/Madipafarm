@@ -144,6 +144,7 @@ public class CompteService {
         return switch (statut) {
             case EN_ATTENTE -> "En attente";
             case CONFIRMEE -> "Confirmée";
+            case REFUSEE -> "Refusée";
             case TERMINEE -> "Terminée";
             case ANNULEE -> "Annulée";
         };
@@ -154,6 +155,7 @@ public class CompteService {
         return switch (statut) {
             case EN_ATTENTE -> "Votre réservation est en attente de confirmation.";
             case CONFIRMEE -> "Votre réservation a été confirmée.";
+            case REFUSEE -> "Votre demande d’inscription n’a pas été retenue.";
             case TERMINEE -> "Votre formation est terminée.";
             case ANNULEE -> "Votre réservation a été annulée.";
         };

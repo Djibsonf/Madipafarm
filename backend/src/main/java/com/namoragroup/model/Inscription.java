@@ -1,5 +1,6 @@
 package com.namoragroup.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.namoragroup.model.enums.ModeInscription;
 import com.namoragroup.model.enums.StatutInscription;
 import jakarta.persistence.*;
@@ -23,10 +24,15 @@ public class Inscription extends AbstractEntity {
 
     @Column(nullable = false)
     private String nom;
+    private String prenom;
     @Column(nullable = false)
     private String telephone;
     private String email;
     private String localite;
+
+    @JsonIgnore
+    @Column(unique = true)
+    private String jetonSuivi;
 
     @Column(columnDefinition = "TEXT")
     private String informations;
@@ -47,6 +53,13 @@ public class Inscription extends AbstractEntity {
     public void setClient(Client client) { this.client = client; }
     public String getNom() { return nom; }
     public void setNom(String nom) { this.nom = nom; }
+    public String getPrenom() { return prenom; }
+    public void setPrenom(String prenom) { this.prenom = prenom; }
+    public String getNomComplet() { return java.util.stream.Stream.of(prenom, nom)
+            .filter(s -> s != null && !s.isBlank()).collect(java.util.stream.Collectors.joining(" ")); }
+    @JsonIgnore
+    public String getJetonSuivi() { return jetonSuivi; }
+    public void setJetonSuivi(String jetonSuivi) { this.jetonSuivi = jetonSuivi; }
     public String getTelephone() { return telephone; }
     public void setTelephone(String telephone) { this.telephone = telephone; }
     public String getEmail() { return email; }

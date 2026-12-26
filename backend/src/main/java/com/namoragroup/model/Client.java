@@ -9,6 +9,7 @@ public class Client extends AbstractEntity {
 
     @Column(nullable = false)
     private String nom;
+    private String prenom;
 
     @Column(nullable = false, unique = true)
     private String telephone;
@@ -33,6 +34,10 @@ public class Client extends AbstractEntity {
 
     public String getNom() { return nom; }
     public void setNom(String nom) { this.nom = nom; }
+    public String getPrenom() { return prenom; }
+    public void setPrenom(String prenom) { this.prenom = prenom; }
+    public String getNomComplet() { return java.util.stream.Stream.of(prenom, nom)
+            .filter(s -> s != null && !s.isBlank()).collect(java.util.stream.Collectors.joining(" ")); }
     public String getTelephone() { return telephone; }
     public void setTelephone(String telephone) { this.telephone = telephone; }
     public String getEmail() { return email; }

@@ -37,7 +37,7 @@ public class ExcelExportService {
 
     public byte[] clients() throws IOException {
         List<Object[]> rows = rapport.clients().stream()
-                .map(c -> new Object[]{c.getNom(), c.getTelephone(), c.getEmail() == null ? "" : c.getEmail(),
+                .map(c -> new Object[]{c.getNomComplet(), c.getTelephone(), c.getEmail() == null ? "" : c.getEmail(),
                         c.getLocalite() == null ? "" : c.getLocalite(), c.getOrigine().name(), c.isActif()})
                 .toList();
         return generer("Clients", new String[]{"Nom", "Téléphone", "Email", "Localité", "Origine", "Actif"}, rows);

@@ -16,6 +16,7 @@ export const STATUT_COMMANDE = [
 export const STATUT_INSCRIPTION = [
   { value: 'EN_ATTENTE', label: 'En attente' },
   { value: 'CONFIRMEE', label: 'Confirmée' },
+  { value: 'REFUSEE', label: 'Refusée' },
   { value: 'TERMINEE', label: 'Terminée' },
   { value: 'ANNULEE', label: 'Annulée' },
 ]

@@ -64,7 +64,7 @@ public class RapportService {
     }
 
     public Object[] ligneCommande(Commande c) {
-        return new Object[]{c.getReference(), c.getCreatedAt().toString(), c.getNomClient(),
+        return new Object[]{c.getReference(), c.getCreatedAt().toString(), c.getNomComplet(),
                 c.getTelephoneClient(), c.getLocalite() == null ? "" : c.getLocalite(),
                 c.getStatut().name(), c.getTotalEstime(), c.isManuelle() ? "Manuelle" : "Site web"};
     }
@@ -75,7 +75,7 @@ public class RapportService {
 
     public Object[] ligneInscription(Inscription i) {
         return new Object[]{i.getReference(), i.getCreatedAt().toString(),
-                i.getFormation().getTitre(), i.getNom(), i.getTelephone(),
+                i.getFormation().getTitre(), i.getNomComplet(), i.getTelephone(),
                 i.getLocalite() == null ? "" : i.getLocalite(), i.getStatut().name(), i.getMode().name()};
     }
 }
